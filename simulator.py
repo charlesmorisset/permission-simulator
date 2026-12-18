@@ -7,99 +7,143 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs, urlencode, urlsplit
 
+from copy import deepcopy
+from dataclasses import dataclass
+
 PEOPLE = ("Owner", "Alice", "Bob", "Eve")
 GROUPS = {"Researchers": {"Alice", "Bob"}}
 ROLES = {"Read": {"read"}, "Edit": {"read", "edit"}}
-PARENT = {"Workspace": None, "Projects": "Workspace", "Study": "Projects",
-          "Protocol.txt": "Study", "Notes.txt": "Study"}
-DOCUMENTS = {"Protocol.txt": "Study protocol\nParticipants review the synthetic dataset each Friday.",
-             "Notes.txt": "Research notes\nThe team reviewed the pilot on Monday."}
+AUDIENCES = ("Anyone", "Organisation", "Specific people", "Existing access")
 
 
-# Each case supplies a policy and the initial assignments at unique scopes.
-# Omitting a resource means it inherits from its parent.
-BASE = {"Workspace": {}, "Projects": {"Researchers": "Read"}}
-PROTOCOL = {"Researchers": "Read", "Alice": "Read"}
+@dataclass
+class Example:
+    title: str
+    library: str
+    paths: dict
+    policy: str
+    unique: dict
+    fault: dict
+
+
 CASES = {
-    "Redundant grant": (
-        "Keep a separate Researchers Read grant on Protocol.txt. No individual grants are approved.",
-        {**BASE, "Protocol.txt": PROTOCOL}),
-    "Approved exception": (
-        "Keep the separate Researchers Read grant and Alice’s approved individual Read grant on Protocol.txt.",
-        {**BASE, "Protocol.txt": PROTOCOL}),
-    "Missing reviewer access": (
-        "Protocol.txt needs its own permission scope for review. Grant Researchers Read there as a group.",
-        {**BASE, "Protocol.txt": {}}),
-    "Excess editing rights": (
-        "Projects grants Researchers Read. Both documents should inherit that access through Study.",
-        {**BASE, "Projects": {"Researchers": "Edit"}}),
-    "Stale folder permissions": (
-        "Study must inherit its permissions from Projects. Keep the independent Researchers Read grant on Protocol.txt.",
-        {**BASE, "Study": {"Researchers": "Read", "Eve": "Read"},
-         "Protocol.txt": {"Researchers": "Read"}}),
+    "Redundant grant": Example("Research workspace", "Projects", {
+        "Study/Protocol.txt": "Participants review the pilot each Friday.",
+        "Study/Notes.txt": "Research notes from the pilot."},
+        "Keep a separate group grant on Protocol.txt. Remove individual grants.",
+        {"Protocol.txt": {"Researchers": "Read"}}, {"Protocol.txt": {"Researchers": "Read", "Alice": "Read"}}),
+    "Approved exception": Example("Museum collections", "Catalogue", {
+        "Loans/Overseas/Loan agreement.txt": "Loan terms for the maritime collection.",
+        "Inventory.txt": "Objects awaiting cataloguing."},
+        "Retain Alice’s approved direct Read grant on Loan agreement.txt alongside the group.",
+        {"Loan agreement.txt": {"Researchers": "Read", "Alice": "Read"}}, {}),
+    "Missing reviewer access": Example("Journal editorial board", "Submissions", {
+        "Issue 12/Review queue/Manuscript.txt": "An anonymised submission for peer review.",
+        "Issue 12/Review guide.txt": "Editorial criteria for reviewers.",
+        "Decisions/Acceptance.txt": "Draft acceptance letter."},
+        "Manuscript.txt needs its own Researchers Read grant for reviewers.",
+        {"Manuscript.txt": {"Researchers": "Read"}}, {"Manuscript.txt": {}}),
+    "Excess editing rights": Example("City planning", "Consultations", {
+        "Transport brief.txt": "Consultation on the proposed cycle route.",
+        "Housing brief.txt": "Summary of proposed housing changes."},
+        "Both briefs must inherit read-only access from Consultations.", {}, {"Consultations": {"Researchers": "Edit"}}),
+    "Stale folder permissions": Example("Coastal observatory", "Field records", {
+        "Buoys/North/Depth log.txt": "Depth measurements from the northern buoy.",
+        "Buoys/Calibration.txt": "Independent instrument calibration record.",
+        "Shoreline/Survey.txt": "Survey of shoreline changes."},
+        "Buoys must inherit from Field records. Keep the separate group grant on Calibration.txt.",
+        {"Calibration.txt": {"Researchers": "Read"}}, {"Buoys": {"Researchers": "Read", "Eve": "Read"}}),
 }
 
 
 class Site:
     def __init__(self, exception=False, *, scenario=None):
         self.scenario = scenario or ("Approved exception" if exception else "Redundant grant")
-        if self.scenario not in CASES:
-            raise ValueError("Unknown scenario")
-        self.exception = self.scenario == "Approved exception"
-        self.policy, initial = CASES[self.scenario]
-        self.documents = DOCUMENTS.copy()
-        self.scopes = {item: grants.copy() for item, grants in initial.items()}
+        example = CASES[self.scenario]
+        self.title, self.library, self.policy = example.title, example.library, example.policy
+        self.parents = {self.title: None, self.library: self.title}
+        self.documents = {}
+        for path, content in example.paths.items():
+            parent = self.library
+            for name in path.split("/"):
+                if name in self.parents and self.parents[name] != parent:
+                    raise ValueError("Resource names must be unique within a site")
+                self.parents[name] = parent
+                parent = name
+            self.documents[parent] = content
+        self.expected = {self.title: {}, self.library: {"Researchers": "Read"}, **example.unique}
+        self.scopes = deepcopy({**self.expected, **example.fault})
         self.events = []
+        self.links = {}
 
     def scope(self, item):
         while item not in self.scopes:
-            item = PARENT[item]
+            item = self.parents[item]
         return item
 
-    def reasons(self, user, item, action="read"):
+    def reasons(self, user, item, action="read", token=""):
         if user == "Owner":
             return ["Site owner"]
         scope = self.scope(item)
-        return [f"{principal} ({role}) on {scope}"
-                for principal, role in self.scopes[scope].items()
-                if action in ROLES[role] and
-                (user == principal or user in GROUPS.get(principal, set()))]
+        paths = [f"{principal} ({role}) on {scope}"
+                 for principal, role in self.scopes[scope].items()
+                 if action in ROLES[role] and
+                 (user == principal or user in GROUPS.get(principal, set()))]
+        link = self.links.get(token)
+        if link and action in ROLES[link["role"]]:
+            cursor = item
+            while cursor != link["item"] and cursor not in self.scopes:
+                cursor = self.parents[cursor]
+            audience = link["audience"]
+            if cursor == link["item"] and (audience == "Anyone" or
+                    audience == "Organisation" and user in PEOPLE or
+                    audience == "Specific people" and user == link["recipient"]):
+                paths.append(f'{audience} link ({link["role"]}) on {cursor}')
+        return paths
 
-    def change(self, actor, item, op, principal="", role="", content=""):
+    def share_link(self, actor, item, audience, role, recipient=""):
+        if actor != "Owner":
+            raise PermissionError("Owner required")
+        if item not in self.parents or audience not in AUDIENCES or role not in ROLES:
+            raise ValueError("Invalid sharing settings")
+        if audience == "Specific people" and recipient not in PEOPLE:
+            raise ValueError("Choose a recipient")
+        token = secrets.token_urlsafe(24)
+        self.links[token] = dict(item=item, audience=audience, role=role, recipient=recipient)
+        self.events.append(dict(actor=actor, operation="create link", **self.links[token]))
+        return token
+
+    def change(self, actor, item, op, principal="", role="", content="", token=""):
+        if item not in self.parents:
+            raise ValueError("Unknown resource")
         if op == "edit":
-            if item not in self.documents or not self.reasons(actor, item, "edit"):
+            if item not in self.documents or not self.reasons(actor, item, "edit", token):
                 raise PermissionError("Edit permission required")
             self.documents[item] = content
         elif actor != "Owner":
             raise PermissionError("Owner required")
+        elif op == "unlink" and self.links.get(principal, {}).get("item") == item:
+            del self.links[principal]
         elif op == "break" and item not in self.scopes:
             self.scopes[item] = self.scopes[self.scope(item)].copy()
-        elif op == "restore" and item in self.scopes and PARENT[item] is not None:
+        elif op == "restore" and item in self.scopes and self.parents[item] is not None:
             del self.scopes[item]
-        elif op == "grant" and item in self.scopes and principal in (*PEOPLE, *GROUPS) and role in ROLES:
+        elif op == "grant" and principal in (*PEOPLE, *GROUPS) and role in ROLES:
+            if item not in self.scopes:
+                self.scopes[item] = self.scopes[self.scope(item)].copy()
             self.scopes[item][principal] = role
         elif op == "revoke" and principal in self.scopes.get(item, {}):
             del self.scopes[item][principal]
         else:
             raise ValueError("Operation unavailable for this scope or assignment")
-        self.events.append(dict(actor=actor, item=item, operation=op, principal=principal, role=role))
+        self.events.append(dict(actor=actor, item=item, operation=op, principal=principal if op != "unlink" else "", role=role))
 
     def score(self):
-        expected_protocol = {"Researchers": "Read"}
-        if self.exception:
-            expected_protocol["Alice"] = "Read"
-        if self.scenario == "Excess editing rights":
-            checks = {"Both documents inherit the library grant":
-                      all(self.scope(doc) == "Projects" for doc in DOCUMENTS)}
-        else:
-            checks = {"Protocol has the approved assignments":
-                      self.scopes.get("Protocol.txt") == expected_protocol}
-        checks["Projects grants read-only group access"] = self.scopes.get("Projects") == {"Researchers": "Read"}
-        checks["Study and Notes inherit their permissions"] = "Study" not in self.scopes and "Notes.txt" not in self.scopes
-        checks["Expected document access preserved"] = all(
-            bool(self.reasons(user, doc, action)) == (user in GROUPS["Researchers"] and action == "read")
-            for doc in DOCUMENTS for user in PEOPLE[1:] for action in ROLES["Edit"])
-        return checks
+        return {"Approved permission scopes and grants": self.scopes == self.expected,
+                "No additional sharing grants": all(v["audience"] == "Existing access" for v in self.links.values()),
+                "Expected document access preserved": all(
+                    bool(self.reasons(user, doc, action)) == (user in GROUPS["Researchers"] and action == "read")
+                    for doc in self.documents for user in PEOPLE[1:] for action in ROLES["Edit"])}
 
 
 def esc(value):
@@ -145,28 +189,35 @@ class Handler(BaseHTTPRequestHandler):
         if url.path != "/":
             return self.send_error(404)
         args = parse_qs(url.query)
-        who = args.get("user", ["Owner"])[0]
-        item = args.get("item", ["Study"])[0]
-        if who not in PEOPLE or item not in PARENT:
+        case = args.get("site", ["Redundant grant"])[0]
+        if case not in self.server.sites:
+            return self.send_error(404)
+        site = self.server.sites[case]
+        share = args.get("share", [""])[0]
+        who = args.get("user", ["Guest" if share else "Owner"])[0]
+        item = args.get("item", [site.library])[0]
+        if who not in (*PEOPLE, "Guest") or item not in site.parents:
             return self.send_error(400)
-        site = self.server.site
-        visible = [i for i in PARENT if site.reasons(who, i)]
+        if share and share not in site.links:
+            return self.send_error(410, "Sharing link expired or revoked")
+        context = dict(site=case, share=share)
+        visible = [i for i in site.parents if site.reasons(who, i, token=share)]
         def link(name, label=None):
-            href = esc(urlencode(dict(user=who, item=name)))
+            href = esc(urlencode(dict(**context, user=who, item=name)))
             return f'<a href="?{href}">{esc(label or name)}</a>'
 
         nav = "".join(f'<li>{link(i)}</li>' for i in visible if i not in site.documents)
-        folder = PARENT[item] if item in site.documents else item
+        folder = site.parents[item] if item in site.documents else item
         ancestors = []
         cursor = folder
         while cursor is not None:
             if cursor in visible:
                 ancestors.append(link(cursor))
-            cursor = PARENT[cursor]
+            cursor = site.parents[cursor]
         crumbs = ' <span>›</span> '.join(reversed(ancestors))
         rows = []
         for name in visible:
-            if PARENT[name] != folder:
+            if site.parents[name] != folder:
                 continue
             kind = "Document" if name in site.documents else "Folder"
             marker = "▤" if kind == "Document" else "▰"
@@ -175,9 +226,10 @@ class Handler(BaseHTTPRequestHandler):
         library = ('<table><thead><tr><th>Name</th><th>Type</th></tr></thead><tbody>'
                    + "".join(rows) + '</tbody></table>') if rows else "<p>No visible items in this folder.</p>"
         preview = ""
+        hidden = "".join(f'<input type="hidden" name="{k}" value="{esc(v)}">' for k,v in context.items())
         token = self.server.token
         def form(op, label, fields=""):
-            return (f'<form method="post" action="/"><input type="hidden" name="token" value="{token}">'
+            return (f'<form method="post" action="/">{hidden}<input type="hidden" name="token" value="{token}">'
                     f'<input type="hidden" name="user" value="{who}"><input type="hidden" name="item" value="{item}">'
                     f'<input type="hidden" name="op" value="{op}">{fields}<button>{label}</button></form>')
         body = "<p>Access denied for this identity.</p>"
@@ -185,9 +237,9 @@ class Handler(BaseHTTPRequestHandler):
             body = f'<h2>Item details</h2><strong>{esc(item)}</strong>'
             if item in site.documents:
                 preview = f'<section class="preview"><h2>{esc(item)}</h2><pre>{esc(site.documents[item])}</pre></section>'
-                if site.reasons(who, item, "edit"):
+                if site.reasons(who, item, "edit", share):
                     preview += form("edit", "Save document", f'<textarea aria-label="Document content" name="content">{esc(site.documents[item])}</textarea>')
-            body += '<h3>Why can I read this?</h3>' + esc(" · ".join(site.reasons(who, item)))
+            body += '<h3>Why can I read this?</h3>' + esc(" · ".join(site.reasons(who, item, token=share)))
         if who == "Owner":
             scope = site.scope(item)
             body += f'<h3>Manage access</h3><p>Permission scope: <b>{esc(scope)}</b></p>'
@@ -196,18 +248,30 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 for p, r in site.scopes[item].items():
                     body += form("revoke", f"Remove {esc(p)} · {r}", f'<input type="hidden" name="principal" value="{esc(p)}">')
-                body += form("grant", "Set grant", f'<select name="principal">{options((*PEOPLE[1:], *GROUPS))}</select><select name="role">{options(ROLES)}</select>')
-                if PARENT[item]:
+                if site.parents[item]:
                     body += form("restore", "Restore inheritance")
-            body += (f'<h3>{esc(site.scenario)}</h3><p>{esc(site.policy)} '
-                     'Only Researchers may read the documents, and both must be read-only for them. '
-                     'Projects grants Researchers Read. Study and Notes.txt inherit permissions.</p>')
+            body += "<h3>Share this item</h3>"
+            body += form("grant", "Grant access", f'<select name="principal">{options((*PEOPLE[1:], *GROUPS))}</select><select name="role">{options(ROLES)}</select>')
+            body += form("link", "Create link", '<label>Audience <select name="audience">'+options(AUDIENCES)+'</select></label><label> Permission <select name="role">'+options(ROLES)+'</select></label><label> Recipient for specific people <select name="recipient">'+options(PEOPLE[1:])+'</select></label>')
+            for key, settings in site.links.items():
+                if settings["item"] == item:
+                    href = "/?" + urlencode(dict(site=case, item=item, share=key))
+                    label = settings["audience"]
+                    if label == "Specific people":
+                        label += " · " + settings["recipient"]
+                    if label != "Existing access":
+                        label += " · " + settings["role"]
+                    body += f'<p><a href="{esc(href)}">Open {esc(label)} link</a> <button type="button" onclick="navigator.clipboard.writeText(this.previousElementSibling.href).then(() => this.textContent = &quot;Copied&quot;).catch(() => this.textContent = &quot;Copy the link address above&quot;)">Copy link</button></p>'
+                    body += form("unlink", "Revoke link", f'<input type="hidden" name="principal" value="{key}">')
+            body += f'<h3>{esc(site.scenario)}</h3><p>{esc(site.policy)} Researchers should have read-only document access. No additional sharing grants are approved.</p>'
             body += '<ul>' + ''.join(f'<li>{"Pass" if ok else "Fail"} — {k}</li>' for k, ok in site.score().items()) + '</ul>'
-            body += form("reset", "Restart scenario", '<select name="scenario">'+options(CASES, site.scenario)+'</select>')
+            body += form("reset", "Reset this site")
+
             body += '<details><summary>Change history</summary><pre>'+esc(json.dumps(site.events, indent=2))+'</pre></details>'
+        site_options = "".join(f'<option value="{esc(k)}" {"selected" if k == case else ""}>{esc(v.title)}</option>' for k,v in CASES.items())
         self.reply(200, f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Research workspace · XAC</title>
-<style>{STYLE}</style><header><strong>XAC Permission Lab</strong><form><label>View as <select name="user">{options(PEOPLE,who)}</select></label><input type="hidden" name="item" value="{esc(item)}"><button>Switch</button></form></header>
-<div class="mast"><b class="tile" aria-hidden="true">RW</b><h1>Research workspace</h1></div>
+<style>{STYLE}</style><header><strong>XAC Permission Lab</strong><form>{hidden}<label>View as <select name="user">{options((*PEOPLE, "Guest"),who)}</select></label><input type="hidden" name="item" value="{esc(item)}"><button>Switch</button></form></header>
+<div class="mast"><b class="tile" aria-hidden="true">RW</b><h1>{esc(site.title)}</h1><form style="margin-left:auto"><input type="hidden" name="user" value="{who}"><label>Site <select name="site">{site_options}</select></label><button>Open</button></form></div>
 <main><nav aria-label="Site navigation"><h2>Site navigation</h2><ul>{nav}</ul></nav>
 <section class="library"><div class="crumbs">{crumbs}</div><h2>{esc(folder) if folder in visible else "Library"}</h2>
 {library}{preview}</section><aside>{body}</aside></main></html>""")
@@ -223,18 +287,26 @@ class Handler(BaseHTTPRequestHandler):
             if args.get("token") != self.server.token:
                 return self.send_error(403)
             who, item, op = args["user"], args["item"], args["op"]
-            if who not in PEOPLE or item not in PARENT:
+            case = args.get("site", "Redundant grant")
+            site = self.server.sites[case]
+            share = args.get("share", "")
+            if who not in (*PEOPLE, "Guest") or item not in site.parents:
                 return self.send_error(400)
             if op == "reset" and who == "Owner":
-                self.server.site = Site(scenario=args["scenario"])
+                self.server.sites[case] = Site(scenario=case)
+                share = ""
+            elif op == "link":
+                site.share_link(who, item, args["audience"], args["role"], args.get("recipient", ""))
             else:
-                self.server.site.change(who, item, op, args.get("principal"), args.get("role"), args.get("content", ""))
+                site.change(who, item, op, args.get("principal"), args.get("role"), args.get("content", ""), share)
+                if share and share not in site.links:
+                    share = ""
         except PermissionError:
             return self.send_error(403)
         except (KeyError, ValueError):
             return self.send_error(400)
         self.send_response(303)
-        self.send_header("Location", "/?" + urlencode(dict(user=who, item=item)))
+        self.send_header("Location", "/?" + urlencode(dict(site=case, user=who, item=item, share=share)))
         self.end_headers()
 
 
@@ -244,7 +316,7 @@ if __name__ == "__main__":
     parser.add_argument("--no-browser", action="store_true")
     args = parser.parse_args()
     with HTTPServer(("127.0.0.1", args.port), Handler) as server:
-        server.site = Site()
+        server.sites = {case: Site(scenario=case) for case in CASES}
         server.token = secrets.token_urlsafe(32)
         address = f"http://127.0.0.1:{server.server_port}/"
         print(address, flush=True)

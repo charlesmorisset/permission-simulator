@@ -13,7 +13,7 @@ class PermissionTests(unittest.TestCase):
     def test_exception(self):
         site = Site(exception=True)
         self.assertTrue(all(site.score().values()))
-        site.change("Owner", "Protocol.txt", "revoke", "Alice")
+        site.change("Owner", "Loan agreement.txt", "revoke", "Alice")
         self.assertFalse(all(site.score().values()))
 
     def test_copy_and_restore(self):
@@ -38,9 +38,9 @@ class PermissionTests(unittest.TestCase):
 class ScenarioTests(unittest.TestCase):
     def test_repairs_and_repeatable_setup(self):
         repairs = {
-            "Missing reviewer access": ("Protocol.txt", "grant", "Researchers", "Read"),
-            "Excess editing rights": ("Projects", "grant", "Researchers", "Read"),
-            "Stale folder permissions": ("Study", "restore"),
+            "Missing reviewer access": ("Manuscript.txt", "grant", "Researchers", "Read"),
+            "Excess editing rights": ("Consultations", "grant", "Researchers", "Read"),
+            "Stale folder permissions": ("Buoys", "restore"),
         }
         for scenario, repair in repairs.items():
             with self.subTest(scenario=scenario):
@@ -53,7 +53,7 @@ class ScenarioTests(unittest.TestCase):
 
     def test_removing_eve_alone_does_not_restore_inheritance(self):
         site = Site(scenario="Stale folder permissions")
-        site.change("Owner", "Study", "revoke", "Eve")
+        site.change("Owner", "Buoys", "revoke", "Eve")
         self.assertTrue(site.score()["Expected document access preserved"])
         self.assertFalse(all(site.score().values()))
 
@@ -64,10 +64,10 @@ class ScenarioNavigationTests(unittest.TestCase):
         from http.server import HTTPServer
         from threading import Thread
         from urllib.parse import urlencode
-        from simulator import Handler
+        from simulator import Handler, CASES
 
         with HTTPServer(("127.0.0.1", 0), Handler) as server:
-            server.site = Site()
+            server.sites = {case: Site(scenario=case) for case in CASES}
             server.token = "test"
             thread = Thread(target=server.serve_forever)
             thread.start()
@@ -75,15 +75,45 @@ class ScenarioNavigationTests(unittest.TestCase):
             self.addCleanup(server.shutdown)
             client = HTTPConnection(*server.server_address, timeout=3)
             self.addCleanup(client.close)
-            page = "/?user=Owner&item=Study"
-            data = urlencode(dict(user="Owner", item="Study", token="test",
-                                  op="reset", scenario="Approved exception"))
+            page = "/?site=Approved+exception&user=Owner&item=Loans"
+            data = urlencode(dict(user="Owner", item="Loans", token="test",
+                                  op="reset", site="Approved exception"))
             client.request("POST", page, data)
             response = client.getresponse()
             response.read()
             self.assertEqual(response.status, 303)
-            self.assertEqual(response.getheader("Location"), page)
+            page = response.getheader("Location")
+            self.assertIn("site=Approved+exception", page)
             client.request("GET", page)
             response = client.getresponse()
             self.assertEqual(response.status, 200)
             self.assertIn(b"<h3>Approved exception</h3>", response.read())
+
+
+class SharingTests(unittest.TestCase):
+    def test_folder_link_scope_and_revocation(self):
+        site = Site()
+        key = site.share_link("Owner", "Study", "Anyone", "Edit")
+        self.assertTrue(site.reasons("Guest", "Notes.txt", "edit", key))
+        self.assertFalse(site.reasons("Guest", "Protocol.txt", token=key))
+        self.assertFalse(site.reasons("Guest", "Projects", token=key))
+        site.change("Guest", "Notes.txt", "edit", content="Updated", token=key)
+        site.change("Owner", "Study", "unlink", key)
+        self.assertFalse(site.reasons("Guest", "Notes.txt", token=key))
+
+    def test_audiences(self):
+        site = Site()
+        for audience, allowed in [("Anyone", True), ("Organisation", True),
+                                  ("Specific people", True), ("Existing access", False)]:
+            token = site.share_link("Owner", "Notes.txt", audience, "Read", "Eve")
+            self.assertEqual(bool(site.reasons("Eve", "Notes.txt", token=token)), allowed)
+            self.assertEqual(bool(site.reasons("Guest", "Notes.txt", token=token)), audience == "Anyone")
+            self.assertFalse(site.reasons("Eve", "Notes.txt", "edit", token))
+
+    def test_direct_share_preserves_other_grants(self):
+        site = Site()
+        site.change("Owner", "Study", "grant", "Eve", "Read")
+        self.assertEqual(site.scope("Notes.txt"), "Study")
+        self.assertTrue(site.reasons("Eve", "Notes.txt"))
+        self.assertTrue(site.reasons("Bob", "Notes.txt"))
+        self.assertFalse(site.reasons("Eve", "Protocol.txt"))
