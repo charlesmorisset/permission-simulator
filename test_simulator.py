@@ -56,3 +56,34 @@ class ScenarioTests(unittest.TestCase):
         site.change("Owner", "Study", "revoke", "Eve")
         self.assertTrue(site.score()["Expected document access preserved"])
         self.assertFalse(all(site.score().values()))
+
+
+class ScenarioNavigationTests(unittest.TestCase):
+    def test_switch_from_owner_study_page(self):
+        from http.client import HTTPConnection
+        from http.server import HTTPServer
+        from threading import Thread
+        from urllib.parse import urlencode
+        from simulator import Handler
+
+        with HTTPServer(("127.0.0.1", 0), Handler) as server:
+            server.site = Site()
+            server.token = "test"
+            thread = Thread(target=server.serve_forever)
+            thread.start()
+            self.addCleanup(thread.join)
+            self.addCleanup(server.shutdown)
+            client = HTTPConnection(*server.server_address, timeout=3)
+            self.addCleanup(client.close)
+            page = "/?user=Owner&item=Study"
+            data = urlencode(dict(user="Owner", item="Study", token="test",
+                                  op="reset", scenario="Approved exception"))
+            client.request("POST", page, data)
+            response = client.getresponse()
+            response.read()
+            self.assertEqual(response.status, 303)
+            self.assertEqual(response.getheader("Location"), page)
+            client.request("GET", page)
+            response = client.getresponse()
+            self.assertEqual(response.status, 200)
+            self.assertIn(b"<h3>Approved exception</h3>", response.read())

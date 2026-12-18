@@ -177,7 +177,7 @@ class Handler(BaseHTTPRequestHandler):
         preview = ""
         token = self.server.token
         def form(op, label, fields=""):
-            return (f'<form method="post"><input type="hidden" name="token" value="{token}">'
+            return (f'<form method="post" action="/"><input type="hidden" name="token" value="{token}">'
                     f'<input type="hidden" name="user" value="{who}"><input type="hidden" name="item" value="{item}">'
                     f'<input type="hidden" name="op" value="{op}">{fields}<button>{label}</button></form>')
         body = "<p>Access denied for this identity.</p>"
@@ -213,7 +213,7 @@ class Handler(BaseHTTPRequestHandler):
 {library}{preview}</section><aside>{body}</aside></main></html>""")
 
     def do_POST(self):
-        if self.path != "/":
+        if urlsplit(self.path).path != "/":
             return self.send_error(404)
         try:
             size = int(self.headers.get("Content-Length", 0))
