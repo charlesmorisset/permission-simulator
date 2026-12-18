@@ -87,7 +87,18 @@ class ScenarioNavigationTests(unittest.TestCase):
             client.request("GET", page)
             response = client.getresponse()
             self.assertEqual(response.status, 200)
-            self.assertIn(b"<h3>Approved exception</h3>", response.read())
+            page_html = response.read()
+            self.assertIn(b"<h1>Museum collections</h1>", page_html)
+            self.assertIn(b"<summary>Manage access</summary>", page_html)
+            self.assertIn(b"View as", page_html)
+            for marker in (b"Why can I read this?", b"Expected document access preserved",
+                           b"Change history", server.sites["Approved exception"].policy.encode()):
+                self.assertNotIn(marker, page_html)
+            client.request("GET", "/?user=Alice&item=Protocol.txt")
+            member = client.getresponse().read()
+            self.assertIn(b"Protocol.txt", member)
+            self.assertNotIn(b"Why can I read this?", member)
+            self.assertNotIn(b"<summary>Manage access</summary>", member)
 
 
 class SharingTests(unittest.TestCase):

@@ -1,7 +1,6 @@
 """Local, in-memory permission laboratory. Run python3 simulator.py."""
 import argparse
 import html
-import json
 import secrets
 import webbrowser
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -163,7 +162,7 @@ main{display:grid;grid-template-columns:minmax(145px,16%) minmax(0,1fr) minmax(2
 nav,aside,.library{padding:22px}nav{background:#f2f6f5}nav h2,.crumbs{font-size:13px;color:#456260}
 nav ul{list-style:none;padding:0}nav li{margin:.75rem 0}a{color:#11655e;text-decoration:none}a:hover{text-decoration:underline}
 .library{padding:26px 3vw}.library>h2{font-size:26px;margin:10px 0 20px}.crumbs span{padding:0 4px}
-aside{border-left:1px solid #d2dddd;background:#fafcfb}aside h2{margin-top:0}table{border-collapse:collapse;width:100%}
+aside{border-left:1px solid #d2dddd;background:#fafcfb}aside details{margin:14px 0;border-top:1px solid #d2dddd;padding-top:10px}summary{cursor:pointer;font-weight:600}.mast{flex-wrap:wrap}aside h2{margin-top:0}table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #dce5e3}th{font-size:13px;color:#566b69}
 td i{color:#168276;margin-right:10px}.selected{background:#e5f4ef}.preview{margin-top:24px;border-top:2px solid #168276}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f5f4;padding:12px}
@@ -232,25 +231,26 @@ class Handler(BaseHTTPRequestHandler):
             return (f'<form method="post" action="/">{hidden}<input type="hidden" name="token" value="{token}">'
                     f'<input type="hidden" name="user" value="{who}"><input type="hidden" name="item" value="{item}">'
                     f'<input type="hidden" name="op" value="{op}">{fields}<button>{label}</button></form>')
-        body = "<p>Access denied for this identity.</p>"
+        body = "<p>You don’t have access to this item.</p>"
         if item in visible:
             body = f'<h2>Item details</h2><strong>{esc(item)}</strong>'
             if item in site.documents:
                 preview = f'<section class="preview"><h2>{esc(item)}</h2><pre>{esc(site.documents[item])}</pre></section>'
                 if site.reasons(who, item, "edit", share):
                     preview += form("edit", "Save document", f'<textarea aria-label="Document content" name="content">{esc(site.documents[item])}</textarea>')
-            body += '<h3>Why can I read this?</h3>' + esc(" · ".join(site.reasons(who, item, token=share)))
+        site_controls = ""
         if who == "Owner":
             scope = site.scope(item)
-            body += f'<h3>Manage access</h3><p>Permission scope: <b>{esc(scope)}</b></p>'
+            body += '<details><summary>Manage access</summary>'
+            body += f"<p>Inherits permissions from {esc(scope)}</p>" if scope != item else "<p>Unique permissions</p>"
             if scope != item:
-                body += form("break", "Copy grants and stop inheriting")
+                body += form("break", "Stop inheriting permissions")
             else:
                 for p, r in site.scopes[item].items():
                     body += form("revoke", f"Remove {esc(p)} · {r}", f'<input type="hidden" name="principal" value="{esc(p)}">')
                 if site.parents[item]:
                     body += form("restore", "Restore inheritance")
-            body += "<h3>Share this item</h3>"
+            body += "</details><details><summary>Share</summary>"
             body += form("grant", "Grant access", f'<select name="principal">{options((*PEOPLE[1:], *GROUPS))}</select><select name="role">{options(ROLES)}</select>')
             body += form("link", "Create link", '<label>Audience <select name="audience">'+options(AUDIENCES)+'</select></label><label> Permission <select name="role">'+options(ROLES)+'</select></label><label> Recipient for specific people <select name="recipient">'+options(PEOPLE[1:])+'</select></label>')
             for key, settings in site.links.items():
@@ -263,15 +263,13 @@ class Handler(BaseHTTPRequestHandler):
                         label += " · " + settings["role"]
                     body += f'<p><a href="{esc(href)}">Open {esc(label)} link</a> <button type="button" onclick="navigator.clipboard.writeText(this.previousElementSibling.href).then(() => this.textContent = &quot;Copied&quot;).catch(() => this.textContent = &quot;Copy the link address above&quot;)">Copy link</button></p>'
                     body += form("unlink", "Revoke link", f'<input type="hidden" name="principal" value="{key}">')
-            body += f'<h3>{esc(site.scenario)}</h3><p>{esc(site.policy)} Researchers should have read-only document access. No additional sharing grants are approved.</p>'
-            body += '<ul>' + ''.join(f'<li>{"Pass" if ok else "Fail"} — {k}</li>' for k, ok in site.score().items()) + '</ul>'
-            body += form("reset", "Reset this site")
+            body += "</details>"
+            site_controls = form("reset", "Reset this site")
 
-            body += '<details><summary>Change history</summary><pre>'+esc(json.dumps(site.events, indent=2))+'</pre></details>'
         site_options = "".join(f'<option value="{esc(k)}" {"selected" if k == case else ""}>{esc(v.title)}</option>' for k,v in CASES.items())
-        self.reply(200, f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Research workspace · XAC</title>
-<style>{STYLE}</style><header><strong>XAC Permission Lab</strong><form>{hidden}<label>View as <select name="user">{options((*PEOPLE, "Guest"),who)}</select></label><input type="hidden" name="item" value="{esc(item)}"><button>Switch</button></form></header>
-<div class="mast"><b class="tile" aria-hidden="true">RW</b><h1>{esc(site.title)}</h1><form style="margin-left:auto"><input type="hidden" name="user" value="{who}"><label>Site <select name="site">{site_options}</select></label><button>Open</button></form></div>
+        self.reply(200, f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(item)} · {esc(site.title)}</title>
+<style>{STYLE}</style><header><strong>Sites</strong><form>{hidden}<label>View as <select name="user">{options((*PEOPLE, "Guest"),who)}</select></label><input type="hidden" name="item" value="{esc(item)}"><button>Switch</button></form></header>
+<div class="mast"><b class="tile" aria-hidden="true">{esc("".join(word[0].upper() for word in site.title.split()[:2]))}</b><h1>{esc(site.title)}</h1><form style="margin-left:auto"><input type="hidden" name="user" value="{who}"><label>Site <select name="site">{site_options}</select></label><button>Open</button></form>{site_controls}</div>
 <main><nav aria-label="Site navigation"><h2>Site navigation</h2><ul>{nav}</ul></nav>
 <section class="library"><div class="crumbs">{crumbs}</div><h2>{esc(folder) if folder in visible else "Library"}</h2>
 {library}{preview}</section><aside>{body}</aside></main></html>""")

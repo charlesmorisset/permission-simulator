@@ -24,4 +24,4 @@ The persona picker is a research control. This simulator does not implement Micr
 
 ## Python experiments
 
-Import Site from simulator, e.g. `Site(scenario="Stale folder permissions")`. Use reasons(user, item, action, token), change(actor, item, operation), share_link(actor, item, audience, role, recipient), and score(). Inspect the policy and change history through the Owner panel. Run `python3 -m unittest -v` for regression tests.
+Import Site from simulator, e.g. `Site(scenario="Stale folder permissions")`. Use reasons(user, item, action, token), change(actor, item, operation), share_link(actor, item, audience, role, recipient), and score(). The Python attributes site.policy and site.events provide the scenario policy and change history for experiments. Run `python3 -m unittest -v` for regression tests.
