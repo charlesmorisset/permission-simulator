@@ -31,8 +31,9 @@ class PermissionTests(unittest.TestCase):
         site.change("Owner", "Protocol.txt", "grant", "Alice", "Edit")
         site.change("Alice", "Protocol.txt", "edit", content="Updated")
         self.assertEqual(site.documents["Protocol.txt"], "Updated")
+        site.change("Alice", "Protocol.txt", "grant", "Eve", "Edit")
         with self.assertRaises(PermissionError):
-            site.change("Alice", "Protocol.txt", "grant", "Eve", "Edit")
+            site.change("Alice", "Protocol.txt", "revoke", "Eve")
 
 
 class ScenarioTests(unittest.TestCase):
@@ -128,3 +129,91 @@ class SharingTests(unittest.TestCase):
         self.assertTrue(site.reasons("Eve", "Notes.txt"))
         self.assertTrue(site.reasons("Bob", "Notes.txt"))
         self.assertFalse(site.reasons("Eve", "Protocol.txt"))
+
+
+class ConfiguredSites(unittest.TestCase):
+    def test_editor_delegation_pair(self):
+        from simulator import MODES
+        for mode in MODES:
+            site = Site(scenario="Missing reviewer access")
+            site.configure("Owner", {"sharing": mode}, {})
+            site.change("Owner", "Manuscript.txt", "grant", "Alice", "Edit")
+            self.assertFalse(site.can_share("Alice", site.title))
+            if mode == MODES[2]:
+                with self.assertRaises(PermissionError):
+                    site.change("Alice", "Manuscript.txt", "grant", "Eve", "Read")
+            else:
+                site.change("Alice", "Manuscript.txt", "grant", "Eve", "Read")
+                self.assertTrue(site.reasons("Eve", "Manuscript.txt"))
+                self.assertFalse(site.reasons("Eve", "Review guide.txt"))
+                self.assertFalse(site.reasons("Eve", "Manuscript.txt", "edit"))
+
+    def test_external_entitlement_suspension(self):
+        site = Site()
+        site.change("Owner", "Protocol.txt", "grant", "Partner", "Read")
+        site.configure("Owner", {"tenant": "Internal only"}, {})
+        self.assertFalse(site.reasons("Partner", "Protocol.txt"))
+        site.configure("Owner", {"tenant": "Anyone"}, {})
+        self.assertTrue(site.reasons("Partner", "Protocol.txt"))
+        with self.assertRaises(PermissionError):
+            site.configure("Alice", {}, {"Owners": {"Alice"}})
+
+    def test_primary_and_expiry(self):
+        from unittest.mock import patch
+        site = Site()
+        site.configure("Owner", {"expiry": "1"}, {})
+        with patch("simulator.time.time", return_value=10):
+            key = site.share_link("Owner","Protocol.txt","Anyone","Read",primary=True)
+        with patch("simulator.time.time", return_value=90000):
+            self.assertFalse(site.reasons("Guest","Protocol.txt",token=key))
+        key2 = site.share_link("Owner","Protocol.txt","Specific people","Block download","Eve",primary=True)
+        self.assertEqual(key, key2)
+        self.assertTrue(site.reasons("Eve","Protocol.txt",token=key))
+        self.assertFalse(site.reasons("Eve","Protocol.txt","download",key))
+        self.assertFalse(site.reasons("Guest","Protocol.txt",token=key))
+
+    def test_folder_protection_and_requests(self):
+        site = Site()
+        site.configure("Owner", {"folders":"Update accessible descendants"}, {})
+        site.change("Owner","Protocol.txt","protect")
+        site.change("Owner","Study","grant","Eve","Read")
+        self.assertFalse(site.reasons("Eve","Protocol.txt"))
+        site.change("Eve","Protocol.txt","request")
+        site.change("Owner","Protocol.txt","approve","Eve","Review")
+        self.assertTrue(site.reasons("Eve","Protocol.txt","review"))
+        self.assertFalse(site.reasons("Eve","Protocol.txt","edit"))
+
+    def test_settings_http_for_every_site(self):
+        from http.server import HTTPServer
+        from threading import Thread
+        from urllib.error import HTTPError
+        from urllib.parse import urlencode
+        from urllib.request import urlopen
+        from simulator import Handler, CASES, MODES
+
+        with HTTPServer(("127.0.0.1", 0), Handler) as server:
+            server.sites = {case: Site(scenario=case) for case in CASES}
+            server.token = "test"
+            thread = Thread(target=server.serve_forever)
+            thread.start()
+            try:
+                root = f"http://127.0.0.1:{server.server_port}/"
+                for case, site in server.sites.items():
+                    query = urlencode(dict(site=case, page="settings", user="Owner"))
+                    with urlopen(root+"?"+query) as response:
+                        self.assertIn(b"Save site permissions", response.read())
+                with self.assertRaises(HTTPError) as denied:
+                    urlopen(root+"?page=settings&user=Bob")
+                self.assertEqual(denied.exception.code, 403)
+                site = server.sites["Excess editing rights"]
+                payload = dict(site.settings, sharing=MODES[2], token="test", user="Owner",
+                               op="configure", site=site.scenario, item=site.library)
+                payload["member_Researchers_Alice"] = "on"
+                with urlopen(root, data=urlencode(payload).encode()) as response:
+                    self.assertIn(b"Save site permissions", response.read())
+                self.assertFalse(site.can_share("Alice","Housing brief.txt"))
+                self.assertTrue(site.reasons("Alice","Housing brief.txt","edit"))
+                self.assertNotEqual(server.sites["Redundant grant"].settings["sharing"], MODES[2])
+            finally:
+                server.shutdown()
+                thread.join()

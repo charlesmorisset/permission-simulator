@@ -16,11 +16,25 @@ Use the site picker at the top to visit each workspace. Switching retains each s
 
 ## Sharing
 
-Select a document or folder as Owner. **Grant access** assigns Read or Edit to a simulated user or group. On an inheriting item it first copies the current grants into an independent scope. **Create link** generates a local URL. Copy its address or open it as Guest and use **View as** to simulate a recipient. Links apply to the selected item and descendants that inherit through it. A child with a unique scope forms a boundary.
+Open **Site permissions** in the site header as Owner. Each example has independent settings, membership and guest invitations. Reset restores its initial configuration. The tenant ceiling is an experimental input per site so changing one experiment cannot affect another. On Microsoft 365 an organisation administrator controls that ceiling.
 
-Anyone links accept Guest. Organisation links require a named member. Specific people links target the selected recipient. Existing access links provide navigation only. Read and Edit links can be revoked individually without changing direct grants. Share links are usable only with the running local instance. Site reset invalidates that site's links.
+Use **View as → Alice** in City planning. Alice inherits Edit on the briefs through Researchers and can share them. Switch back to Owner, choose **Site permissions → Who can share → Owners only**, and save. Alice can still edit the briefs. Sharing now reports the restriction.
 
-The persona picker is a research control. This simulator does not implement Microsoft authentication, email delivery, tenant-wide policies, or SharePoint API compatibility. Its scope and link rules are explicit simulation assumptions.
+| Control | Effect in the simulator |
+|---|---|
+| Site sharing and membership | Three sharing modes distinguish granting site access from sharing individual content. Owners, Members, Visitors and Researchers are site-local. Group-connected and channel profiles add membership from the selected simulated source. |
+| External sharing | The stricter tenant/site ceiling applies. Partner starts as an existing authenticated guest, Supplier as a new external recipient, Guest as an anonymous link holder. Domain and external-sharer group restrictions, guest external resharing and restricted site access are configurable. |
+| Links | Additional links have independent tokens. Updating a primary link retains the token. Anyone links support expiry and view-only issuance. Existing-access links supply navigation. A view-only or blocked-download link cannot remove a separate grant. |
+| Guest access | Guest invitations carry a timestamp. Configure a lifetime, suspend access by policy, or renew a guest from settings. Removing a policy block can reactivate existing assignments. |
+| Direct sharing and folders | Grant access copies inherited assignments when a unique scope is needed. Choose whether folder shares reach accessible uniquely secured descendants. Manage access can protect individual scopes from propagation. |
+| Library actions | Read, Edit, Contribute, Review, Block download, Upload and direct Full Control are fixed simulated permission bundles. Document actions include download, comment, edit, rename, copy, move and delete. Upload creates synthetic text. List management is represented by creating a library. Ancestor navigation exposes the route to readable children and filters siblings. |
+| Requests | Named users can request an inaccessible item. Owners can approve with a permission level or decline in Site permissions. |
+
+### Fidelity
+
+This is an offline behavioural model. View as selects a trusted test persona. Directory membership, invitation redemption, review and download restrictions, Teams membership sources and folder propagation are simulator rules. In particular, block download controls the download operation, and folder link propagation takes a snapshot of eligible unique scopes. There is no Microsoft login, email delivery or live Graph/Teams integration. Real-tenant conformance is unverified.
+
+Microsoft reference material: [member sharing and access requests](https://support.microsoft.com/en-us/sharepoint/sharepoint-sharing-and-permissions/set-up-and-manage-access-requests), [permission levels](https://learn.microsoft.com/en-us/sharepoint/understanding-permission-levels), [external sharing settings](https://learn.microsoft.com/en-us/sharepoint/turn-external-sharing-on-or-off), [sharing links](https://learn.microsoft.com/en-us/sharepoint/shareable-links-anyone-specific-people-organization).
 
 ## Python experiments
 
