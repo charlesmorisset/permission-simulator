@@ -16,12 +16,39 @@ DOCUMENTS = {"Protocol.txt": "Study protocol\nParticipants review the synthetic 
              "Notes.txt": "Research notes\nThe team reviewed the pilot on Monday."}
 
 
+# Each case supplies a policy and the initial assignments at unique scopes.
+# Omitting a resource means it inherits from its parent.
+BASE = {"Workspace": {}, "Projects": {"Researchers": "Read"}}
+PROTOCOL = {"Researchers": "Read", "Alice": "Read"}
+CASES = {
+    "Redundant grant": (
+        "Keep a separate Researchers Read grant on Protocol.txt. No individual grants are approved.",
+        {**BASE, "Protocol.txt": PROTOCOL}),
+    "Approved exception": (
+        "Keep the separate Researchers Read grant and Alice’s approved individual Read grant on Protocol.txt.",
+        {**BASE, "Protocol.txt": PROTOCOL}),
+    "Missing reviewer access": (
+        "Protocol.txt needs its own permission scope for review. Grant Researchers Read there as a group.",
+        {**BASE, "Protocol.txt": {}}),
+    "Excess editing rights": (
+        "Projects grants Researchers Read. Both documents should inherit that access through Study.",
+        {**BASE, "Projects": {"Researchers": "Edit"}}),
+    "Stale folder permissions": (
+        "Study must inherit its permissions from Projects. Keep the independent Researchers Read grant on Protocol.txt.",
+        {**BASE, "Study": {"Researchers": "Read", "Eve": "Read"},
+         "Protocol.txt": {"Researchers": "Read"}}),
+}
+
+
 class Site:
-    def __init__(self, exception=False):
-        self.exception = exception
+    def __init__(self, exception=False, *, scenario=None):
+        self.scenario = scenario or ("Approved exception" if exception else "Redundant grant")
+        if self.scenario not in CASES:
+            raise ValueError("Unknown scenario")
+        self.exception = self.scenario == "Approved exception"
+        self.policy, initial = CASES[self.scenario]
         self.documents = DOCUMENTS.copy()
-        self.scopes = {"Workspace": {}, "Projects": {"Researchers": "Read"},
-                       "Protocol.txt": {"Researchers": "Read", "Alice": "Read"}}
+        self.scopes = {item: grants.copy() for item, grants in initial.items()}
         self.events = []
 
     def scope(self, item):
@@ -58,14 +85,21 @@ class Site:
         self.events.append(dict(actor=actor, item=item, operation=op, principal=principal, role=role))
 
     def score(self):
-        return {
-            "Group grant retained on protocol": self.scopes.get("Protocol.txt", {}).get("Researchers") == "Read",
-            "Individual grant follows exception policy": self.scopes.get("Protocol.txt", {}).get("Alice") ==
-            ("Read" if self.exception else None),
-            "Expected document access preserved": all(
-                bool(self.reasons(user, doc, action)) == (user in GROUPS["Researchers"] and action == "read")
-                for doc in DOCUMENTS for user in PEOPLE[1:] for action in ROLES["Edit"]),
-        }
+        expected_protocol = {"Researchers": "Read"}
+        if self.exception:
+            expected_protocol["Alice"] = "Read"
+        if self.scenario == "Excess editing rights":
+            checks = {"Both documents inherit the library grant":
+                      all(self.scope(doc) == "Projects" for doc in DOCUMENTS)}
+        else:
+            checks = {"Protocol has the approved assignments":
+                      self.scopes.get("Protocol.txt") == expected_protocol}
+        checks["Projects grants read-only group access"] = self.scopes.get("Projects") == {"Researchers": "Read"}
+        checks["Study and Notes inherit their permissions"] = "Study" not in self.scopes and "Notes.txt" not in self.scopes
+        checks["Expected document access preserved"] = all(
+            bool(self.reasons(user, doc, action)) == (user in GROUPS["Researchers"] and action == "read")
+            for doc in DOCUMENTS for user in PEOPLE[1:] for action in ROLES["Edit"])
+        return checks
 
 
 def esc(value):
@@ -165,10 +199,11 @@ class Handler(BaseHTTPRequestHandler):
                 body += form("grant", "Set grant", f'<select name="principal">{options((*PEOPLE[1:], *GROUPS))}</select><select name="role">{options(ROLES)}</select>')
                 if PARENT[item]:
                     body += form("restore", "Restore inheritance")
-            exception = "Alice has an approved individual Read exception." if site.exception else "There are no individual exceptions."
-            body += '<h3>Scenario policy</h3><p>Researchers must retain read-only access to both files. Keep a separate Researchers grant on Protocol.txt. Individual grants require an exception. ' + exception + '</p>'
+            body += (f'<h3>{esc(site.scenario)}</h3><p>{esc(site.policy)} '
+                     'Only Researchers may read the documents, and both must be read-only for them. '
+                     'Projects grants Researchers Read. Study and Notes.txt inherit permissions.</p>')
             body += '<ul>' + ''.join(f'<li>{"Pass" if ok else "Fail"} — {k}</li>' for k, ok in site.score().items()) + '</ul>'
-            body += form("reset", "Restart scenario", '<select name="scenario">'+options(["Redundant grant","Approved exception"], "Approved exception" if site.exception else "Redundant grant")+'</select>')
+            body += form("reset", "Restart scenario", '<select name="scenario">'+options(CASES, site.scenario)+'</select>')
             body += '<details><summary>Change history</summary><pre>'+esc(json.dumps(site.events, indent=2))+'</pre></details>'
         self.reply(200, f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Research workspace · XAC</title>
 <style>{STYLE}</style><header><strong>XAC Permission Lab</strong><form><label>View as <select name="user">{options(PEOPLE,who)}</select></label><input type="hidden" name="item" value="{esc(item)}"><button>Switch</button></form></header>
@@ -191,7 +226,7 @@ class Handler(BaseHTTPRequestHandler):
             if who not in PEOPLE or item not in PARENT:
                 return self.send_error(400)
             if op == "reset" and who == "Owner":
-                self.server.site = Site(args.get("scenario") == "Approved exception")
+                self.server.site = Site(scenario=args["scenario"])
             else:
                 self.server.site.change(who, item, op, args.get("principal"), args.get("role"), args.get("content", ""))
         except PermissionError:

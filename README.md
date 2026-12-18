@@ -13,3 +13,13 @@ Projects has a Researchers grant. Study and Notes.txt inherit it. Protocol.txt h
 For Python experiments import Site from simulator. Use reasons(user, item, action), change(actor, item, operation, principal, role), and score(). Construct a fresh Site for each run, or Site(exception=True) for the approved exception. Run the tests with `python3 -m unittest -v`.
 
 This prototype models single-level group membership, Read/Edit roles, inheritance, and independent scopes. Sharing links, guests, Limited Access, Microsoft APIs and live-tenant validation are outside its current coverage.
+
+## Additional scenarios
+
+In the Owner details panel choose a case and press **Restart scenario** to load its original state.
+
+- **Missing reviewer access** starts Protocol.txt with an empty independent permission scope. Repair its group grant while retaining the scope.
+- **Excess editing rights** gives Researchers Edit on Projects. Change the library grant and check both documents as Bob.
+- **Stale folder permissions** gives Eve access to Notes.txt through Study. Restore folder inheritance while preserving the independent scope on Protocol.txt. Removing Eve alone fixes current access but leaves the folder disconnected from future library changes.
+
+Python callers can select cases by name, for example `Site(scenario="Stale folder permissions")`.
