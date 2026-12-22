@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "catalog": "../scenarios/sites.json",
+  "scenario": "Procurement",
+  "user": "Alice",
+  "steps": [
+    {"action": "list"},
+    {"action": "open", "name": "Capital works"},
+    {"action": "open", "name": "2026 round"},
+    {"action": "open", "name": "Bridges"},
+    {"action": "open", "name": "Lot 4"},
+    {"action": "open", "name": "Technical"},
+    {"action": "open", "name": "Panel"},
+    {"action": "open", "name": "Scoring"},
+    {"action": "open", "name": "Matrix.txt"},
+    {"action": "read"},
+    {"action": "edit", "content": "Weight safety at 40 percent and delivery at 25 percent. Confirm the remaining weights."},
+    {"action": "open", "name": "Close preview"},
+    {"action": "search", "query": "Matrix"},
+    {"action": "open", "name": "Matrix.txt"},
+    {"action": "read"}
+  ]
+}

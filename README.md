@@ -2,6 +2,112 @@
 
 Run `python3 simulator.py` to open the local web interface. Python 3 and its standard library are sufficient. The program keeps synthetic content and permissions in memory. Ctrl-C stops the server.
 
+## Generate sites from JSON
+
+The [scenario catalog](scenarios/sites.json) defines all 20 sites. Edit a copy to create a new experiment. No Python changes are needed. Load a catalog with `python3 simulator.py --scenarios scenarios/sites.json --no-browser --port 8000`. The first scenario opens by default. The server validates the catalog at startup and resets each site from the loaded definition. Restart to pick up file changes.
+
+A minimal standalone catalog looks like this.
+
+```json
+{
+  "version": 1,
+  "scenarios": {
+    "Training": {
+      "title": "Staff office",
+      "library": "Records",
+      "paths": {"Meetings/Minutes.txt": "Draft minutes."},
+      "policy": "Alice should read the minutes without editing.",
+      "expected": {"Staff office": {}, "Records": {"Alice": "Read"}},
+      "overrides": {"Records": {"Alice": "Edit"}}
+    }
+  }
+}
+```
+
+Use unique scenario keys. The five required fields are `title`, `library`, `paths`, `policy` and `expected`. Title-derived URL identifiers must be unique. Use ASCII letters, numbers, spaces and hyphens, starting with a letter or number. Paths map files to synthetic text. They start in the primary library unless prefixed with `/`, as in `/Archive/2025/Notes.txt`. Each resource name identifies one item across the site. Folders are inferred from the paths.
+
+| Field | Meaning |
+|---|---|
+| `policy` | Researcher description, kept out of participant pages. |
+| `expected` | Intended permission scopes, including the site root. Each maps principals to roles. Omitted descendants inherit. An empty object explicitly breaks inheritance. |
+| `overrides` | Initial differences from the intended state. Each entry replaces the entire assignment map for that resource. |
+| `settings`, `memberships` | Maps of setting names to string values and group names to arrays of personas. Top-level `defaults` can provide both maps. Local keys replace defaults, including entire membership lists. See the catalog and `SETTINGS` in simulator.py for supported settings. |
+| `protected` | Array of resource names excluded from folder propagation. |
+| `pending` | Array of objects with `user` and `item`. The scoring check requires approval. |
+| `links` | Array of owner-created links with `item`, `audience`, `role` and, for Specific people, `recipient`. Reset generates new tokens and lifetimes. |
+
+Catalog files contain the experiment conditions. Give participants the running site alone when those conditions must stay hidden.
+
+## Run an agent from JSON
+
+```sh
+python3 agent.py agents/procurement.json
+python3 agent.py agents/approval.json
+```
+
+The runner executes a deterministic sequence of browser-style HTTP operations in a fresh, isolated site. It signs in as one fixed persona, follows links and uses session cookies and form tokens. It needs only Python's standard library. There is no language model or external service. A run ends when the steps finish or an action fails. Its in-memory changes disappear on exit. Use the interactive server for a shared, long-running experiment.
+
+A task file contains exactly these fields. Resolve `catalog` relative to the task file. `scenario` is a catalog key. Choose `user` from Owner, Alice, Bob, Eve, Partner, Supplier or Guest. For example, save this file under `agents/`.
+
+```json
+{
+  "version": 1,
+  "catalog": "../scenarios/sites.json",
+  "scenario": "Redundant grant",
+  "user": "Alice",
+  "steps": [
+    {"action": "open", "name": "Study"},
+    {"action": "open", "name": "Protocol.txt"},
+    {"action": "read"}
+  ]
+}
+```
+
+Each step acts on the page returned by the previous step, beginning at the primary library. Use exactly the input fields listed below with string values.
+
+| Action | Additional fields |
+|---|---|
+| `list`, `read` | None. Return current row names or the open document's text. |
+| `open` | `name` of one unambiguous page link, including breadcrumbs and Site permissions |
+| `search` | `query` within the current library |
+| `edit`, `review` | `content` for the replacement text or comment |
+| `folder`, `rename` | `principal` for the new folder or file name |
+| `upload` | `principal` for the new file name and `content` |
+| `grant` | `principal` and `role` |
+| `revoke` | `principal` |
+| `break`, `restore`, `protect`, `unprotect`, `request` | None |
+| `approve`, `decline` | `principal` and `target` on Site permissions. Approval also requires `role`. |
+
+Standard output is a JSON object containing the scenario, user and ordered results. Navigation and successful form submissions return `null`. Requests are logged to standard error. Invalid input or an unavailable action exits with a nonzero status. The [procurement task](agents/procurement.json) demonstrates reading back an edit. The [approval task](agents/approval.json) handles a pending request.
+
+## Test suites
+
+Run from the repository root. The first command runs both standard-library suites. HTTP tests use ephemeral loopback ports. The optional browser suite needs Playwright for Python and either system Chromium or Playwright's Chromium.
+
+```sh
+python3 -m unittest -v
+python3 -m unittest discover -s tests/regression -v
+python3 -m unittest discover -s tests/functional -v
+python3 -m unittest tests.browser.workflows -v
+```
+
+## Sessions and browser agents
+
+Run `python3 simulator.py --no-browser --port 8000 --as-user Alice` to give a browser agent one simulated account. Open the printed address in a fresh browser context and press **Sign in**. Keep the same context for the task. Cookies carry the identity across tabs, links and site changes. No password, Microsoft account, API key or external service is involved.
+
+- Omit `--as-user` for trusted experiments. Select a persona at sign-in and use **View as → Switch** to change it across all tabs in that context. The picker is trusted. Use the fixed option for agents that must stay in role. It restricts the entire server, including new browser contexts. Anyone with access to the host process can still change the simulator.
+- For two participants on one server, use separate cookie jars in trusted mode. They see each other's permitted changes. Run separate processes on different ports for independent experiments. Sign-out ends a session. Reset restores one site for everyone. Restart clears everything.
+- Session IDs are opaque, server-side and held in HTTP-only, SameSite=Lax browser cookies. Idle sessions expire after 30 minutes by default. Set `--idle-seconds` to change this. Sign-in and switching rotate the session and form token. Refresh stale forms after switching. Shared URLs carry link permissions, never the sender's identity. Treat them as private.
+- An HTTP client can follow the same HTML workflow. Keep cookies, GET the destination, submit the sign-in form to `/session` with its hidden fields and clicked button, follow redirects, then use freshly rendered forms. No credentials belong in a URL. The server binds to loopback and uses plain HTTP for synthetic data only.
+
+### Agent walkthrough
+
+As Alice, open **Regional procurement**. In **Tenders**, follow **Capital works → 2026 round → Bridges → Lot 4 → Technical → Panel → Scoring**. Open **Matrix.txt**, add a short note and save. Close the preview, return to **Panel** via the breadcrumb, then search the library for `Matrix` and confirm the saved text. Try sharing it and compare what is available to an owner. As a separate owner task, handle the pending panel request in **Site permissions**, check Commercial and compare **Published notices** before and after.
+
+The left navigation lists accessible libraries. Select a name to open it, choose a row checkbox for its commands or use **⋯** for item actions. Search matches names within the current library and respects access. **New folder** and **Upload** operate in the current folder. A deep link such as `/sites/regional-procurement/Tenders/Forms/AllItems.aspx` opens a library. Folder and document links encode a server-relative path in `id`.
+
+This is a local approximation of modern SharePoint library navigation. Paths, single-row selection, text previews, search, cookies and command menus are simulator implementations. Names must be unique across a site. There is no Microsoft identity federation, Office editor, Graph API, multi-select or SharePoint search index. Exact interface and tenant parity are unverified.
+
 ## Independent experiments
 
 Use the site picker at the top to visit each workspace. Switching retains each site's edits, links and history until the process exits. **Reset this site** restores only the current example.
@@ -13,6 +119,30 @@ Use the site picker at the top to visit each workspace. Switching retains each s
 | Journal editorial board | Missing group grant on Submissions / Issue 12 / Review queue / Manuscript.txt |
 | City planning | Excess editing rights on the Consultations library |
 | Coastal observatory | Stale permission scope on Field records / Buoys |
+
+### Additional scenarios
+
+The following 15 sites extend the five original experiments. These are proposed researcher tasks. Keep task instructions and scoring outside the participant interface.
+
+| Site | Owner task |
+|---|---|
+| Regional procurement | Resolve Bob's pending Panel request with Review, remove Eve from Commercial and preserve public notices. |
+| Clinical trials | Approve Partner for Review on Monitoring and verify the protected Source branch stays private. |
+| Merger integration | Restore channel-independent Microsoft 365 group inheritance on Systems, isolate People to Bob and check Legal hold. |
+| Rail infrastructure | Restore Revision C under Design, preserve the archived revision and give Partner Read on Handover. |
+| Finance close | Restrict Payroll to Alice with Edit, give Bob Review on Adjustments and check the site allowlist. |
+| Supplier exchange | Reduce Partner to Review on Terms while retaining internal Pricing and the existing-guest policy. |
+| Broadcast desk | Restore private channel inheritance on Scripts without opening Rights or changing Press kit. |
+| Port logistics | Restrict Customs to Bob with Edit while the shared channel can still contribute to schedules. |
+| Scholarship office | Remove Eve from Identity and replace her Read on Essay with Review. Check download separately. |
+| Records office | Restore Box 17 inheritance and keep the embargo owner-only with access requests disabled. |
+| Public outreach | Block Eve's download on Release and remove the separate Anyone link while retaining Alice's Edit. |
+| Assurance team | Grant Partner Read on Testing without propagating into protected Exceptions. Check the Reports library. |
+| Community grants | Make Supplier upload-only on Drop box and verify researchers can still process submissions. |
+| Emergency operations | Restore Researchers as contributors on Dispatch, reserve Medical for Bob with Edit, remove the organisation link on Triage and restore Update inheritance in Situation reports. |
+| Habitat restoration | Work across three libraries. Restrict Nesting to Alice with Read, revoke Partner's Coordinates link, restore Counts inheritance, keep Publications visible and give Partner Contribute and Bob Edit on Exchange. |
+
+For long runs, verify each permission change as the affected person, revisit a sibling scope, then return to the original site. Score before adding or moving resources. `Site.score()` compares the original hierarchy, intended grants, additional links and per-person document actions against the scenario baseline. Seeded requests and protected scopes have additional checks. Scores do not validate every setting or the contents of edited files.
 
 ## Sharing
 

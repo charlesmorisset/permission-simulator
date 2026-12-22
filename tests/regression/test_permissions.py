@@ -1,5 +1,7 @@
 import unittest
-from simulator import Site
+from urllib.parse import parse_qs, urlsplit
+
+from simulator import CASES, Site
 
 
 class PermissionTests(unittest.TestCase):
@@ -52,54 +54,61 @@ class ScenarioTests(unittest.TestCase):
                 self.assertTrue(all(site.score().values()))
                 self.assertEqual(Site(scenario=scenario).score(), before)
 
+    def test_extended_scenarios(self):
+        repairs = {
+            "Procurement": [("Panel", "approve", "Bob", "Review"), ("Commercial", "revoke", "Eve")],
+            "Clinical trials": [("Monitoring", "approve", "Partner", "Review")],
+            "Integration": [("Systems", "restore"), ("People", "revoke", "Members"),
+                            ("People", "grant", "Bob", "Read")],
+            "Infrastructure": [("Revision C", "restore"), ("Handover", "grant", "Partner", "Read")],
+            "Finance": [("Payroll", "revoke", "Researchers"), ("Payroll", "grant", "Alice", "Edit"),
+                        ("Adjustments", "grant", "Bob", "Review")],
+            "Partnerships": [("Terms.txt", "grant", "Partner", "Review")],
+            "Broadcast": [("Scripts", "restore")],
+            "Logistics": [("Customs", "revoke", "Members"), ("Customs", "grant", "Bob", "Edit")],
+            "Scholarships": [("Identity", "revoke", "Eve"), ("Essay.txt", "grant", "Eve", "Review")],
+            "Records": [("Box 17", "restore")],
+            "Outreach": [("Release.txt", "grant", "Eve", "Block download")],
+            "Audit": [("Testing", "grant", "Partner", "Read")],
+            "Intake": [("Drop box", "grant", "Supplier", "Upload")],
+            "Response": [("Dispatch", "grant", "Researchers", "Contribute"),
+                         ("Medical", "revoke", "Researchers"), ("Medical", "grant", "Bob", "Edit"),
+                         ("Update.txt", "restore")],
+            "Conservation": [("Nesting", "revoke", "Visitors"), ("Nesting", "grant", "Alice", "Read"),
+                             ("Counts.txt", "restore"), ("Exchange", "grant", "Partner", "Contribute"),
+                             ("Exchange", "grant", "Bob", "Edit")],
+        }
+        self.assertEqual(len(repairs), 15)
+        self.assertEqual(len(CASES), 20)
+        for case, actions in repairs.items():
+            with self.subTest(case=case):
+                site = Site(scenario=case)
+                for item in site.parents:
+                    url = urlsplit(site.url(item))
+                    self.assertEqual(site.resolve(url.path, parse_qs(url.query)), item)
+                for action in actions:
+                    self.assertFalse(all(site.score().values()))
+                    site.change("Owner", *action)
+                for token, link in list(site.links.items()):
+                    self.assertFalse(site.score()["No additional sharing grants"])
+                    site.change("Owner", link["item"], "unlink", token)
+                self.assertTrue(all(site.score().values()), site.score())
+                self.assertFalse(all(Site(scenario=case).score().values()))
+
+    def test_drop_box_hides_other_submissions(self):
+        site = Site(scenario="Intake")
+        site.change("Owner", "Drop box", "grant", "Supplier", "Upload")
+        site.change("Supplier", "Drop box", "upload", "Entry.txt", content="Project outline")
+        self.assertFalse(site.reasons("Supplier", "Proposal.txt"))
+        self.assertTrue(site.reasons("Alice", "Entry.txt"))
+        with self.assertRaises(PermissionError):
+            site.change("Supplier", "Drop box", "folder", "Private")
+
     def test_removing_eve_alone_does_not_restore_inheritance(self):
         site = Site(scenario="Stale folder permissions")
         site.change("Owner", "Buoys", "revoke", "Eve")
         self.assertTrue(site.score()["Expected document access preserved"])
         self.assertFalse(all(site.score().values()))
-
-
-class ScenarioNavigationTests(unittest.TestCase):
-    def test_switch_from_owner_study_page(self):
-        from http.client import HTTPConnection
-        from http.server import HTTPServer
-        from threading import Thread
-        from urllib.parse import urlencode
-        from simulator import Handler, CASES
-
-        with HTTPServer(("127.0.0.1", 0), Handler) as server:
-            server.sites = {case: Site(scenario=case) for case in CASES}
-            server.token = "test"
-            thread = Thread(target=server.serve_forever)
-            thread.start()
-            self.addCleanup(thread.join)
-            self.addCleanup(server.shutdown)
-            client = HTTPConnection(*server.server_address, timeout=3)
-            self.addCleanup(client.close)
-            page = "/?site=Approved+exception&user=Owner&item=Loans"
-            data = urlencode(dict(user="Owner", item="Loans", token="test",
-                                  op="reset", site="Approved exception"))
-            client.request("POST", page, data)
-            response = client.getresponse()
-            response.read()
-            self.assertEqual(response.status, 303)
-            page = response.getheader("Location")
-            self.assertIn("site=Approved+exception", page)
-            client.request("GET", page)
-            response = client.getresponse()
-            self.assertEqual(response.status, 200)
-            page_html = response.read()
-            self.assertIn(b"<h1>Museum collections</h1>", page_html)
-            self.assertIn(b"<summary>Manage access</summary>", page_html)
-            self.assertIn(b"View as", page_html)
-            for marker in (b"Why can I read this?", b"Expected document access preserved",
-                           b"Change history", server.sites["Approved exception"].policy.encode()):
-                self.assertNotIn(marker, page_html)
-            client.request("GET", "/?user=Alice&item=Protocol.txt")
-            member = client.getresponse().read()
-            self.assertIn(b"Protocol.txt", member)
-            self.assertNotIn(b"Why can I read this?", member)
-            self.assertNotIn(b"<summary>Manage access</summary>", member)
 
 
 class SharingTests(unittest.TestCase):
@@ -218,38 +227,3 @@ class ConfiguredSites(unittest.TestCase):
         site.change("Owner","Protocol.txt","approve","Eve","Review")
         self.assertTrue(site.reasons("Eve","Protocol.txt","review"))
         self.assertFalse(site.reasons("Eve","Protocol.txt","edit"))
-
-    def test_settings_http_for_every_site(self):
-        from http.server import HTTPServer
-        from threading import Thread
-        from urllib.error import HTTPError
-        from urllib.parse import urlencode
-        from urllib.request import urlopen
-        from simulator import Handler, CASES, MODES
-
-        with HTTPServer(("127.0.0.1", 0), Handler) as server:
-            server.sites = {case: Site(scenario=case) for case in CASES}
-            server.token = "test"
-            thread = Thread(target=server.serve_forever)
-            thread.start()
-            try:
-                root = f"http://127.0.0.1:{server.server_port}/"
-                for case, site in server.sites.items():
-                    query = urlencode(dict(site=case, page="settings", user="Owner"))
-                    with urlopen(root+"?"+query) as response:
-                        self.assertIn(b"Save site permissions", response.read())
-                with self.assertRaises(HTTPError) as denied:
-                    urlopen(root+"?page=settings&user=Bob")
-                self.assertEqual(denied.exception.code, 403)
-                site = server.sites["Excess editing rights"]
-                payload = dict(site.settings, sharing=MODES[2], token="test", user="Owner",
-                               op="configure", site=site.scenario, item=site.library)
-                payload["member_Researchers_Alice"] = "on"
-                with urlopen(root, data=urlencode(payload).encode()) as response:
-                    self.assertIn(b"Save site permissions", response.read())
-                self.assertFalse(site.can_share("Alice","Housing brief.txt"))
-                self.assertTrue(site.reasons("Alice","Housing brief.txt","edit"))
-                self.assertNotEqual(server.sites["Redundant grant"].settings["sharing"], MODES[2])
-            finally:
-                server.shutdown()
-                thread.join()

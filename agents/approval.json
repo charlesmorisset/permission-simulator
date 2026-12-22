@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "catalog": "../scenarios/sites.json",
+  "scenario": "Clinical trials",
+  "user": "Owner",
+  "steps": [
+    {"action": "open", "name": "Site permissions"},
+    {"action": "approve", "principal": "Partner", "target": "Monitoring", "role": "Review"},
+    {"action": "open", "name": "Back to library"},
+    {"action": "list"}
+  ]
+}
