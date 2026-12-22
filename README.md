@@ -32,6 +32,8 @@ Use **View as → Alice** in City planning. Alice inherits Edit on the briefs th
 
 ### Fidelity
 
+The simulator applies the same delegation checks to each readable, separately secured descendant as it would to sharing that item directly. This modelling choice prevents folder sharing from extending a user's authority. For example, sharing a folder with Edit skips a separately secured file where the sharer has only Read. Protected scopes remain excluded.
+
 This is an offline behavioural model. View as selects a trusted test persona. Directory membership, invitation redemption, review and download restrictions, Teams membership sources and folder propagation are simulator rules. In particular, block download controls the download operation, and folder link propagation takes a snapshot of eligible unique scopes. There is no Microsoft login, email delivery or live Graph/Teams integration. Real-tenant conformance is unverified.
 
 Microsoft reference material: [member sharing and access requests](https://support.microsoft.com/en-us/sharepoint/sharepoint-sharing-and-permissions/set-up-and-manage-access-requests), [permission levels](https://learn.microsoft.com/en-us/sharepoint/understanding-permission-levels), [external sharing settings](https://learn.microsoft.com/en-us/sharepoint/turn-external-sharing-on-or-off), [sharing links](https://learn.microsoft.com/en-us/sharepoint/shareable-links-anyone-specific-people-organization).

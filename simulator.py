@@ -208,12 +208,22 @@ class Site:
             item = self.parents[item]
         return True
 
-    def propagation(self, actor, item, token):
+    def propagation(self, actor, item, token, role, audience, recipient):
         if self.settings["folders"] != "Update accessible descendants":
             return set()
-        return {node for node in self.scopes if node != item and node not in self.protected
-                and self.covered(item, node, set(self.scopes) - self.protected)
-                and self.reasons(actor, node, token=token)}
+        candidates = set(self.scopes) - self.protected
+        extra = set()
+        for node in candidates:
+            if node == item or not self.covered(item, node, candidates):
+                continue
+            if not self.reasons(actor, node, token=token):
+                continue
+            try:
+                self.check_share(actor, node, role, audience, recipient, token)
+            except PermissionError:
+                continue
+            extra.add(node)
+        return extra
 
     def reasons(self, user, item, action="read", token=""):
         if not self.admitted(user) and user != "Owner":
@@ -252,7 +262,7 @@ class Site:
             key = secrets.token_urlsafe(24)
         days = int(self.settings["expiry"]) if audience == "Anyone" else 0
         self.links[key] = dict(creator=actor, item=item, audience=audience, role=role, recipient=recipient,
-                               extra=self.propagation(actor, item, token),
+                               extra=self.propagation(actor, item, token, role, audience, recipient),
                                expires=time.time()+86400*days if days else None)
         self.events.append(dict(actor=actor, item=item, operation="share link", audience=audience, role=role))
         if primary:
@@ -323,7 +333,7 @@ class Site:
             if not self.owner(actor) and principal in self.groups:
                 if any(user in EXTERNAL_USERS for user in self.groups[principal]):
                     raise PermissionError("Use individual external recipients")
-            extra = self.propagation(actor, item, token)
+            extra = self.propagation(actor, item, token, role, "Specific people", principal)
             for target in {item, *extra}:
                 old = self.scopes[self.scope(target)].get(principal)
                 if old and not self.owner(actor) and not ROLES[old] <= ROLES[role]:

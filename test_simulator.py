@@ -172,6 +172,42 @@ class ConfiguredSites(unittest.TestCase):
         self.assertFalse(site.reasons("Eve","Protocol.txt","download",key))
         self.assertFalse(site.reasons("Guest","Protocol.txt",token=key))
 
+    def test_revoking_folder_link_preserves_separate_file_grant(self):
+        site = Site()
+        site.change("Owner", "Protocol.txt", "grant", "Eve", "Read")
+        site.configure("Owner", {"folders": "Update accessible descendants"}, {})
+        token = site.share_link("Owner", "Study", "Specific people", "Edit", "Eve")
+        self.assertTrue(site.reasons("Eve", "Protocol.txt", "edit", token))
+        site.change("Owner", "Study", "unlink", token)
+        self.assertFalse(site.reasons("Eve", "Protocol.txt", "edit", token))
+        self.assertTrue(site.reasons("Eve", "Protocol.txt"))
+        site.change("Owner", "Protocol.txt", "revoke", "Eve")
+        self.assertFalse(site.reasons("Eve", "Protocol.txt", token=token))
+
+    def test_folder_sharing_respects_child_delegation(self):
+        for method in ("link", "grant"):
+            with self.subTest(method=method):
+                site = Site()
+                site.change("Owner", "Study", "grant", "Alice", "Edit")
+                site.configure("Owner", {"folders": "Update accessible descendants"}, {})
+                self.assertTrue(site.reasons("Alice", "Protocol.txt"))
+                with self.assertRaises(PermissionError):
+                    site.change("Alice", "Protocol.txt", "grant", "Eve", "Edit")
+
+                def share():
+                    if method == "link":
+                        return site.share_link("Alice", "Study", "Specific people", "Edit", "Eve")
+                    site.change("Alice", "Study", "grant", "Eve", "Edit")
+                    return ""
+
+                token = share()
+                site.change("Eve", "Notes.txt", "edit", content="Allowed", token=token)
+                with self.assertRaises(PermissionError):
+                    site.change("Eve", "Protocol.txt", "edit", content="Denied", token=token)
+                site.change("Owner", "Protocol.txt", "grant", "Alice", "Edit")
+                self.assertFalse(site.reasons("Eve", "Protocol.txt", "edit", token))
+                site.change("Eve", "Protocol.txt", "edit", content="Allowed", token=share())
+
     def test_folder_protection_and_requests(self):
         site = Site()
         site.configure("Owner", {"folders":"Update accessible descendants"}, {})
