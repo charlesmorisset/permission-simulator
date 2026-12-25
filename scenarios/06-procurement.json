@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "name": "Procurement",
+  "title": "Regional procurement",
+  "library": "Tenders",
+  "paths": {
+    "Capital works/2026 round/Bridges/Lot 4/Technical/Panel/Scoring/Matrix.txt": "Weight safety at 40 percent and delivery at 25 percent.",
+    "Capital works/2026 round/Bridges/Lot 4/Technical/Panel/Declarations.txt": "Record conflicts before scoring.",
+    "Capital works/2026 round/Bridges/Lot 4/Commercial/Bids.txt": "Three sealed bids received.",
+    "Capital works/2026 round/Bridges/Lot 5/Drainage.txt": "Survey the eastern culvert.",
+    "/Published notices/Awards/Bridge notice.txt": "Decision due in September."
+  },
+  "policy": "Keep the panel editable by Alice, restore Bob’s review and remove Eve from the sealed bids.",
+  "expected": {
+    "Regional procurement": {
+      "Members": "Edit",
+      "Visitors": "Read"
+    },
+    "Tenders": {
+      "Researchers": "Read"
+    },
+    "Panel": {
+      "Alice": "Edit",
+      "Bob": "Review"
+    },
+    "Commercial": {
+      "Alice": "Read"
+    },
+    "Published notices": {
+      "Researchers": "Read",
+      "Eve": "Read"
+    }
+  },
+  "overrides": {
+    "Panel": {
+      "Alice": "Edit"
+    },
+    "Commercial": {
+      "Alice": "Read",
+      "Eve": "Edit"
+    }
+  },
+  "settings": {
+    "profile": "Communication site",
+    "guest_days": "0",
+    "sharing": "Owners only",
+    "external": "Anyone",
+    "tenant": "Anyone",
+    "requests": "Enabled",
+    "default_link": "Existing access",
+    "anonymous_role": "View and edit",
+    "expiry": "0",
+    "restricted": "Disabled",
+    "domain": "Partner and supplier",
+    "external_sharers": "All eligible users",
+    "reshare": "Disabled",
+    "folders": "Respect unique scopes"
+  },
+  "memberships": {
+    "Researchers": [
+      "Alice",
+      "Bob"
+    ]
+  },
+  "protected": [],
+  "pending": [
+    {
+      "user": "Bob",
+      "item": "Panel"
+    }
+  ],
+  "links": [],
+  "history": [
+    {
+      "at": "2025-03-02T09:00:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Alice"
+    },
+    {
+      "at": "2025-03-02T11:13:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Bob"
+    },
+    {
+      "at": "2025-03-02T13:26:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Eve"
+    },
+    {
+      "at": "2025-03-02T15:39:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Capital works/2026 round/Bridges/Lot 4/Technical/Panel/Scoring/Matrix - draft.txt"
+    },
+    {
+      "at": "2025-03-03T09:52:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Capital works/2026 round/Bridges/Lot 4/Technical/Panel/Scoring/Matrix.txt"
+    },
+    {
+      "at": "2025-03-03T11:12:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Capital works/2026 round/Bridges/Lot 4/Technical/Panel/Declarations.txt"
+    },
+    {
+      "at": "2025-03-03T13:25:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Capital works/2026 round/Bridges/Lot 4/Commercial/Bids.txt"
+    },
+    {
+      "at": "2025-03-03T15:38:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Capital works/2026 round/Bridges/Lot 5/Drainage.txt"
+    },
+    {
+      "at": "2025-03-04T09:51:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "/Published notices/Awards/Bridge notice.txt"
+    },
+    {
+      "at": "2025-03-04T11:11:00Z",
+      "actor": "Owner",
+      "action": "delete_file",
+      "path": "Capital works/2026 round/Bridges/Lot 4/Technical/Panel/Scoring/Matrix - draft.txt"
+    },
+    {
+      "at": "2025-03-04T13:24:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Regional procurement",
+      "grants": {
+        "Members": "Edit",
+        "Visitors": "Read"
+      }
+    },
+    {
+      "at": "2025-03-04T15:37:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Tenders",
+      "grants": {
+        "Researchers": "Read"
+      }
+    },
+    {
+      "at": "2025-03-05T09:50:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Panel",
+      "grants": {
+        "Alice": "Edit",
+        "Bob": "Review"
+      }
+    },
+    {
+      "at": "2025-03-05T11:10:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Panel",
+      "grants": {
+        "Alice": "Edit"
+      }
+    },
+    {
+      "at": "2025-03-05T13:23:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Commercial",
+      "grants": {
+        "Alice": "Read"
+      }
+    },
+    {
+      "at": "2025-03-05T15:36:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Commercial",
+      "grants": {
+        "Alice": "Read",
+        "Eve": "Edit"
+      }
+    },
+    {
+      "at": "2025-03-06T09:49:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Published notices",
+      "grants": {
+        "Researchers": "Read",
+        "Eve": "Read"
+      }
+    },
+    {
+      "at": "2025-03-06T11:09:00Z",
+      "actor": "Bob",
+      "action": "request_access",
+      "item": "Panel"
+    }
+  ]
+}

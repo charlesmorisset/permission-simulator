@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "name": "Approved exception",
+  "title": "Museum collections",
+  "library": "Catalogue",
+  "paths": {
+    "Loans/Overseas/Loan agreement.txt": "Loan terms for the maritime collection.",
+    "Inventory.txt": "Objects awaiting cataloguing."
+  },
+  "policy": "Retain Alice’s approved direct Read grant on Loan agreement.txt alongside the group.",
+  "expected": {
+    "Museum collections": {
+      "Members": "Edit",
+      "Visitors": "Read"
+    },
+    "Catalogue": {
+      "Researchers": "Read"
+    },
+    "Loan agreement.txt": {
+      "Researchers": "Read",
+      "Alice": "Read"
+    }
+  },
+  "overrides": {},
+  "settings": {
+    "profile": "Communication site",
+    "guest_days": "0",
+    "sharing": "Members can share the site and content",
+    "external": "Anyone",
+    "tenant": "Anyone",
+    "requests": "Enabled",
+    "default_link": "Existing access",
+    "anonymous_role": "View and edit",
+    "expiry": "0",
+    "restricted": "Disabled",
+    "domain": "Partner and supplier",
+    "external_sharers": "All eligible users",
+    "reshare": "Disabled",
+    "folders": "Respect unique scopes"
+  },
+  "memberships": {
+    "Researchers": [
+      "Alice",
+      "Bob"
+    ]
+  },
+  "protected": [],
+  "pending": [],
+  "links": [],
+  "history": [
+    {
+      "at": "2025-01-21T09:00:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Alice"
+    },
+    {
+      "at": "2025-01-21T11:13:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Bob"
+    },
+    {
+      "at": "2025-01-21T13:26:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Loans/Overseas/Loan agreement - draft.txt"
+    },
+    {
+      "at": "2025-01-21T15:39:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Loans/Overseas/Loan agreement.txt"
+    },
+    {
+      "at": "2025-01-22T09:52:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Inventory.txt"
+    },
+    {
+      "at": "2025-01-22T11:12:00Z",
+      "actor": "Owner",
+      "action": "delete_file",
+      "path": "Loans/Overseas/Loan agreement - draft.txt"
+    },
+    {
+      "at": "2025-01-22T13:25:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Museum collections",
+      "grants": {
+        "Members": "Edit",
+        "Visitors": "Read"
+      }
+    },
+    {
+      "at": "2025-01-22T15:38:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Catalogue",
+      "grants": {
+        "Researchers": "Read"
+      }
+    },
+    {
+      "at": "2025-01-23T09:51:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Loan agreement.txt",
+      "grants": {
+        "Researchers": "Read",
+        "Alice": "Read"
+      }
+    }
+  ]
+}

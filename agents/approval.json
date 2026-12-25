@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "catalog": "../scenarios/sites.json",
+  "catalog": "../scenarios/07-clinical-trials.json",
   "scenario": "Clinical trials",
   "user": "Owner",
   "steps": [

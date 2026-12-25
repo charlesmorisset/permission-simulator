@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "catalog": "../scenarios/sites.json",
+  "catalog": "../scenarios/06-procurement.json",
   "scenario": "Procurement",
   "user": "Alice",
   "steps": [

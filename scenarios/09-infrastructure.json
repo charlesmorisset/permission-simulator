@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "name": "Infrastructure",
+  "title": "Rail infrastructure",
+  "library": "Engineering",
+  "paths": {
+    "Northern line/Stations/Quayside/Platforms/West/Design/Revision C/Drawings.txt": "Extend the canopy by three metres.",
+    "Northern line/Stations/Quayside/Platforms/West/Design/Revision B/Old plans.txt": "Superseded canopy layout.",
+    "Northern line/Stations/Quayside/Platforms/East/Survey.txt": "Retain the existing edge.",
+    "/Handover/Certificates/Sign off.txt": "Commissioning awaits inspection."
+  },
+  "policy": "Restore design inheritance on Revision C. Give Partner read access to Handover only.",
+  "expected": {
+    "Rail infrastructure": {
+      "Members": "Edit",
+      "Visitors": "Read"
+    },
+    "Engineering": {
+      "Researchers": "Read"
+    },
+    "Design": {
+      "Researchers": "Edit"
+    },
+    "Revision B": {
+      "Researchers": "Read"
+    },
+    "Handover": {
+      "Partner": "Read",
+      "Researchers": "Read"
+    }
+  },
+  "overrides": {
+    "Revision C": {
+      "Partner": "Edit"
+    },
+    "Handover": {
+      "Researchers": "Read"
+    }
+  },
+  "settings": {
+    "profile": "Communication site",
+    "guest_days": "0",
+    "sharing": "Members can share the site and content",
+    "external": "Anyone",
+    "tenant": "Anyone",
+    "requests": "Enabled",
+    "default_link": "Existing access",
+    "anonymous_role": "View and edit",
+    "expiry": "0",
+    "restricted": "Disabled",
+    "domain": "Partner only",
+    "external_sharers": "All eligible users",
+    "reshare": "Disabled",
+    "folders": "Respect unique scopes"
+  },
+  "memberships": {
+    "Researchers": [
+      "Alice",
+      "Bob"
+    ]
+  },
+  "protected": [
+    "Revision B"
+  ],
+  "pending": [],
+  "links": [],
+  "history": [
+    {
+      "at": "2025-04-01T09:00:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Alice"
+    },
+    {
+      "at": "2025-04-01T11:13:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Bob"
+    },
+    {
+      "at": "2025-04-01T13:26:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Partner"
+    },
+    {
+      "at": "2025-04-01T15:39:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Northern line/Stations/Quayside/Platforms/West/Design/Revision C/Drawings - draft.txt"
+    },
+    {
+      "at": "2025-04-02T09:52:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Northern line/Stations/Quayside/Platforms/West/Design/Revision C/Drawings.txt"
+    },
+    {
+      "at": "2025-04-02T11:12:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Northern line/Stations/Quayside/Platforms/West/Design/Revision B/Old plans.txt"
+    },
+    {
+      "at": "2025-04-02T13:25:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Northern line/Stations/Quayside/Platforms/East/Survey.txt"
+    },
+    {
+      "at": "2025-04-02T15:38:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "/Handover/Certificates/Sign off.txt"
+    },
+    {
+      "at": "2025-04-03T09:51:00Z",
+      "actor": "Owner",
+      "action": "delete_file",
+      "path": "Northern line/Stations/Quayside/Platforms/West/Design/Revision C/Drawings - draft.txt"
+    },
+    {
+      "at": "2025-04-03T11:11:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Rail infrastructure",
+      "grants": {
+        "Members": "Edit",
+        "Visitors": "Read"
+      }
+    },
+    {
+      "at": "2025-04-03T13:24:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Engineering",
+      "grants": {
+        "Researchers": "Read"
+      }
+    },
+    {
+      "at": "2025-04-03T15:37:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Design",
+      "grants": {
+        "Researchers": "Edit"
+      }
+    },
+    {
+      "at": "2025-04-04T09:50:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Revision B",
+      "grants": {
+        "Researchers": "Read"
+      }
+    },
+    {
+      "at": "2025-04-04T11:10:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Handover",
+      "grants": {
+        "Partner": "Read",
+        "Researchers": "Read"
+      }
+    },
+    {
+      "at": "2025-04-04T13:23:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Handover",
+      "grants": {
+        "Researchers": "Read"
+      }
+    },
+    {
+      "at": "2025-04-04T15:36:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Revision C",
+      "grants": {
+        "Partner": "Edit"
+      }
+    }
+  ]
+}

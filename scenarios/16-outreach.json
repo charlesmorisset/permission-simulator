@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "name": "Outreach",
+  "title": "Public outreach",
+  "library": "Campaigns",
+  "paths": {
+    "Winter/Launch/Media/Release.txt": "Open day begins at ten.",
+    "Winter/Launch/Briefing.txt": "Prepare captions before launch.",
+    "Summer/Report.txt": "Attendance exceeded capacity."
+  },
+  "policy": "Alice edits the launch. Eve reads only the release without downloading.",
+  "expected": {
+    "Public outreach": {
+      "Members": "Edit",
+      "Visitors": "Read"
+    },
+    "Campaigns": {
+      "Researchers": "Read"
+    },
+    "Launch": {
+      "Alice": "Edit"
+    },
+    "Release.txt": {
+      "Alice": "Edit",
+      "Eve": "Block download"
+    }
+  },
+  "overrides": {
+    "Release.txt": {
+      "Alice": "Edit",
+      "Eve": "Read"
+    }
+  },
+  "settings": {
+    "profile": "Communication site",
+    "guest_days": "0",
+    "sharing": "Members can share the site and content",
+    "external": "Anyone",
+    "tenant": "Anyone",
+    "requests": "Enabled",
+    "default_link": "Anyone",
+    "anonymous_role": "View only",
+    "expiry": "1",
+    "restricted": "Disabled",
+    "domain": "Partner and supplier",
+    "external_sharers": "All eligible users",
+    "reshare": "Disabled",
+    "folders": "Respect unique scopes"
+  },
+  "memberships": {
+    "Researchers": [
+      "Alice",
+      "Bob"
+    ]
+  },
+  "protected": [],
+  "pending": [],
+  "links": [
+    {
+      "item": "Release.txt",
+      "audience": "Anyone",
+      "role": "Read"
+    }
+  ],
+  "history": [
+    {
+      "at": "2025-06-10T09:00:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Alice"
+    },
+    {
+      "at": "2025-06-10T11:13:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Bob"
+    },
+    {
+      "at": "2025-06-10T13:26:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Eve"
+    },
+    {
+      "at": "2025-06-10T15:39:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Winter/Launch/Media/Release - draft.txt"
+    },
+    {
+      "at": "2025-06-11T09:52:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Winter/Launch/Media/Release.txt"
+    },
+    {
+      "at": "2025-06-11T11:12:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Winter/Launch/Briefing.txt"
+    },
+    {
+      "at": "2025-06-11T13:25:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Summer/Report.txt"
+    },
+    {
+      "at": "2025-06-11T15:38:00Z",
+      "actor": "Owner",
+      "action": "delete_file",
+      "path": "Winter/Launch/Media/Release - draft.txt"
+    },
+    {
+      "at": "2025-06-12T09:51:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Public outreach",
+      "grants": {
+        "Members": "Edit",
+        "Visitors": "Read"
+      }
+    },
+    {
+      "at": "2025-06-12T11:11:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Campaigns",
+      "grants": {
+        "Researchers": "Read"
+      }
+    },
+    {
+      "at": "2025-06-12T13:24:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Launch",
+      "grants": {
+        "Alice": "Edit"
+      }
+    },
+    {
+      "at": "2025-06-12T15:37:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Release.txt",
+      "grants": {
+        "Alice": "Edit",
+        "Eve": "Block download"
+      }
+    },
+    {
+      "at": "2025-06-13T09:50:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Release.txt",
+      "grants": {
+        "Alice": "Edit",
+        "Eve": "Read"
+      }
+    },
+    {
+      "at": "2025-06-13T11:10:00Z",
+      "actor": "Owner",
+      "action": "create_link",
+      "item": "Release.txt",
+      "audience": "Anyone",
+      "role": "Read"
+    }
+  ]
+}

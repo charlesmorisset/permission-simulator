@@ -4,39 +4,47 @@ Run `python3 simulator.py` to open the local web interface. Python 3 and its sta
 
 ## Generate sites from JSON
 
-The [scenario catalog](scenarios/sites.json) defines all 20 sites. Edit a copy to create a new experiment. No Python changes are needed. Load a catalog with `python3 simulator.py --scenarios scenarios/sites.json --no-browser --port 8000`. The first scenario opens by default. The server validates the catalog at startup and resets each site from the loaded definition. Restart to pick up file changes.
+Each [scenario](scenarios/) is an independent JSON file. Copy the [working template](templates/scenario.json) into that directory, choose a unique `name` and `title`, then edit the snapshot and history together. Associate [scenario.schema.json](templates/scenario.schema.json) with `scenarios/*.json` in a JSON editor for field and type checks. The simulator also checks cross-references and history consistency using only the Python standard library.
 
-A minimal standalone catalog looks like this.
+```sh
+# Check all scenarios, or check one without starting a server
+python3 simulator.py --validate
+python3 simulator.py --validate --scenarios templates/scenario.json
 
-```json
-{
-  "version": 1,
-  "scenarios": {
-    "Training": {
-      "title": "Staff office",
-      "library": "Records",
-      "paths": {"Meetings/Minutes.txt": "Draft minutes."},
-      "policy": "Alice should read the minutes without editing.",
-      "expected": {"Staff office": {}, "Records": {"Alice": "Read"}},
-      "overrides": {"Records": {"Alice": "Edit"}}
-    }
-  }
-}
+# Run one site, or open the full collection
+python3 simulator.py --scenarios scenarios/06-procurement.json
+python3 simulator.py --scenarios scenarios
 ```
 
-Use unique scenario keys. The five required fields are `title`, `library`, `paths`, `policy` and `expected`. Title-derived URL identifiers must be unique. Use ASCII letters, numbers, spaces and hyphens, starting with a letter or number. Paths map files to synthetic text. They start in the primary library unless prefixed with `/`, as in `/Archive/2025/Notes.txt`. Each resource name identifies one item across the site. Folders are inferred from the paths.
+Directories load all immediate `*.json` files in filename order. The first site opens by default. File names do not determine site identity. Reset restores the loaded snapshot. Restart to load edits. Existing version 1 multi-site catalog files with a `scenarios` object and optional `defaults` remain supported. For older tasks pointing at the former bundled `scenarios/sites.json`, change the path to `scenarios` or a specific file.
+
+Standalone files require `version` (1), `name`, `title`, `library`, `paths`, `policy`, `expected` and `history`. Title-derived URL identifiers must be unique. Use ASCII letters, numbers, spaces and hyphens, starting with a letter or number. Paths map files to synthetic text. They start in the primary library unless prefixed with `/`, as in `/Archive/2025/Notes.txt`. Each resource name identifies one item across the site. Folders are inferred from the paths.
 
 | Field | Meaning |
 |---|---|
 | `policy` | Researcher description, kept out of participant pages. |
 | `expected` | Intended permission scopes, including the site root. Each maps principals to roles. Omitted descendants inherit. An empty object explicitly breaks inheritance. |
 | `overrides` | Initial differences from the intended state. Each entry replaces the entire assignment map for that resource. |
-| `settings`, `memberships` | Maps of setting names to string values and group names to arrays of personas. Top-level `defaults` can provide both maps. Local keys replace defaults, including entire membership lists. See the catalog and `SETTINGS` in simulator.py for supported settings. |
+| `settings`, `memberships` | Maps of setting names to string values and group names to arrays of personas. See the catalog and `SETTINGS` in simulator.py for supported settings. |
 | `protected` | Array of resource names excluded from folder propagation. |
 | `pending` | Array of objects with `user` and `item`. The scoring check requires approval. |
 | `links` | Array of owner-created links with `item`, `audience`, `role` and, for Specific people, `recipient`. Reset generates new tokens and lifetimes. |
 
-Catalog files contain the experiment conditions. Give participants the running site alone when those conditions must stay hidden.
+### Past actions
+
+Each `history` is a chronological array of synthetic actions before the experiment. Every entry has a UTC timestamp `at` (e.g. `2025-01-01T09:00:00Z`), an `actor` and an `action`. The histories illustrate possible prior activity. They are fictional, and the simulator does not infer real user intent from them.
+
+| Action | Other fields and consistency rules |
+|---|---|
+| `create_user` | `user` names an existing simulated persona. Owner is present initially. Record other users before they act, receive grants or join a configured group. This does not create login credentials. |
+| `create_file`, `delete_file` | `path` follows the same convention as `paths`. Create before deleting. Surviving paths must match the snapshot. |
+| `set_permissions` | `item` and `grants` replace all direct grants at that scope. The last recorded assignments must match `expected` with `overrides` applied. Record every distinct scope, including the site root. |
+| `create_link` | Use the same fields and order as `links`. Never include a bearer token. |
+| `request_access` | `actor` is the requester. Pair it with `item` to match a pending request. |
+
+The opening snapshot supplies file contents, groups, settings and permissions. History is checked for consistency, without replaying actions or evaluating historical authorisation. Python exposes historical records as `site.history` and subsequent live changes as `site.events`. Participant pages omit the history and scoring criteria.
+
+Scenario files contain the experiment conditions. Give participants the running site alone when those conditions must stay hidden.
 
 ## Run an agent from JSON
 
@@ -47,12 +55,12 @@ python3 agent.py agents/approval.json
 
 The runner executes a deterministic sequence of browser-style HTTP operations in a fresh, isolated site. It signs in as one fixed persona, follows links and uses session cookies and form tokens. It needs only Python's standard library. There is no language model or external service. A run ends when the steps finish or an action fails. Its in-memory changes disappear on exit. Use the interactive server for a shared, long-running experiment.
 
-A task file contains exactly these fields. Resolve `catalog` relative to the task file. `scenario` is a catalog key. Choose `user` from Owner, Alice, Bob, Eve, Partner, Supplier or Guest. For example, save this file under `agents/`.
+A task file contains exactly these fields. Set `catalog` to a scenario file or directory relative to the task file. Set `scenario` to the exact scenario name. Choose `user` from Owner, Alice, Bob, Eve, Partner, Supplier or Guest. For example, save this file under `agents/`.
 
 ```json
 {
   "version": 1,
-  "catalog": "../scenarios/sites.json",
+  "catalog": "../scenarios/01-redundant-grant.json",
   "scenario": "Redundant grant",
   "user": "Alice",
   "steps": [

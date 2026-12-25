@@ -1,0 +1,187 @@
+{
+  "version": 1,
+  "name": "Clinical trials",
+  "title": "Clinical trials",
+  "library": "Trial files",
+  "paths": {
+    "Oncology/Phase II/Site 08/Visits/Week 12/Monitoring/Findings.txt": "Confirm collection time at the next visit.",
+    "Oncology/Phase II/Site 08/Visits/Week 12/Source/Identifiers.txt": "Synthetic record T08-042.",
+    "Oncology/Phase II/Site 09/Recruitment.txt": "Four places available.",
+    "/Ethics/Consent/Amendment.txt": "Revise the retention period."
+  },
+  "policy": "Give Partner review of monitoring only. Protect the source records and keep identifiers with Alice.",
+  "expected": {
+    "Clinical trials": {
+      "Members": "Edit",
+      "Visitors": "Read"
+    },
+    "Trial files": {
+      "Researchers": "Read"
+    },
+    "Monitoring": {
+      "Partner": "Review",
+      "Researchers": "Edit"
+    },
+    "Source": {
+      "Alice": "Read"
+    },
+    "Ethics": {
+      "Researchers": "Read"
+    }
+  },
+  "overrides": {
+    "Monitoring": {
+      "Researchers": "Edit"
+    }
+  },
+  "settings": {
+    "profile": "Communication site",
+    "guest_days": "0",
+    "sharing": "Members can share the site and content",
+    "external": "Existing guests",
+    "tenant": "Anyone",
+    "requests": "Enabled",
+    "default_link": "Existing access",
+    "anonymous_role": "View and edit",
+    "expiry": "0",
+    "restricted": "Disabled",
+    "domain": "Partner and supplier",
+    "external_sharers": "All eligible users",
+    "reshare": "Disabled",
+    "folders": "Update accessible descendants"
+  },
+  "memberships": {
+    "Researchers": [
+      "Alice",
+      "Bob"
+    ]
+  },
+  "protected": [
+    "Source"
+  ],
+  "pending": [
+    {
+      "user": "Partner",
+      "item": "Monitoring"
+    }
+  ],
+  "links": [],
+  "history": [
+    {
+      "at": "2025-03-12T09:00:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Alice"
+    },
+    {
+      "at": "2025-03-12T11:13:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Bob"
+    },
+    {
+      "at": "2025-03-12T13:26:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Partner"
+    },
+    {
+      "at": "2025-03-12T15:39:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Oncology/Phase II/Site 08/Visits/Week 12/Monitoring/Findings - draft.txt"
+    },
+    {
+      "at": "2025-03-13T09:52:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Oncology/Phase II/Site 08/Visits/Week 12/Monitoring/Findings.txt"
+    },
+    {
+      "at": "2025-03-13T11:12:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Oncology/Phase II/Site 08/Visits/Week 12/Source/Identifiers.txt"
+    },
+    {
+      "at": "2025-03-13T13:25:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Oncology/Phase II/Site 09/Recruitment.txt"
+    },
+    {
+      "at": "2025-03-13T15:38:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "/Ethics/Consent/Amendment.txt"
+    },
+    {
+      "at": "2025-03-14T09:51:00Z",
+      "actor": "Owner",
+      "action": "delete_file",
+      "path": "Oncology/Phase II/Site 08/Visits/Week 12/Monitoring/Findings - draft.txt"
+    },
+    {
+      "at": "2025-03-14T11:11:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Clinical trials",
+      "grants": {
+        "Members": "Edit",
+        "Visitors": "Read"
+      }
+    },
+    {
+      "at": "2025-03-14T13:24:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Trial files",
+      "grants": {
+        "Researchers": "Read"
+      }
+    },
+    {
+      "at": "2025-03-14T15:37:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Monitoring",
+      "grants": {
+        "Partner": "Review",
+        "Researchers": "Edit"
+      }
+    },
+    {
+      "at": "2025-03-15T09:50:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Monitoring",
+      "grants": {
+        "Researchers": "Edit"
+      }
+    },
+    {
+      "at": "2025-03-15T11:10:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Source",
+      "grants": {
+        "Alice": "Read"
+      }
+    },
+    {
+      "at": "2025-03-15T13:23:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Ethics",
+      "grants": {
+        "Researchers": "Read"
+      }
+    },
+    {
+      "at": "2025-03-15T15:36:00Z",
+      "actor": "Partner",
+      "action": "request_access",
+      "item": "Monitoring"
+    }
+  ]
+}

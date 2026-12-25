@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "name": "Audit",
+  "title": "Assurance team",
+  "library": "Evidence",
+  "paths": {
+    "Controls/Region 2/Access/Testing/Sample.txt": "Check five quarterly approvals.",
+    "Controls/Region 2/Access/Testing/Exceptions/Findings.txt": "One approval is missing.",
+    "/Reports/Annual/Opinion.txt": "Draft for review."
+  },
+  "policy": "Grant Partner read access to Testing and keep findings with Alice.",
+  "expected": {
+    "Assurance team": {
+      "Members": "Edit",
+      "Visitors": "Read"
+    },
+    "Evidence": {
+      "Researchers": "Read"
+    },
+    "Testing": {
+      "Researchers": "Read",
+      "Partner": "Read"
+    },
+    "Exceptions": {
+      "Alice": "Edit"
+    },
+    "Reports": {
+      "Researchers": "Edit"
+    }
+  },
+  "overrides": {
+    "Testing": {
+      "Researchers": "Read"
+    }
+  },
+  "settings": {
+    "profile": "Communication site",
+    "guest_days": "0",
+    "sharing": "Members can share the site and content",
+    "external": "Anyone",
+    "tenant": "Anyone",
+    "requests": "Enabled",
+    "default_link": "Existing access",
+    "anonymous_role": "View and edit",
+    "expiry": "0",
+    "restricted": "Disabled",
+    "domain": "Partner and supplier",
+    "external_sharers": "Selected group",
+    "reshare": "Disabled",
+    "folders": "Update accessible descendants"
+  },
+  "memberships": {
+    "Researchers": [
+      "Alice",
+      "Bob"
+    ],
+    "External sharers": [
+      "Alice"
+    ]
+  },
+  "protected": [
+    "Exceptions"
+  ],
+  "pending": [],
+  "links": [],
+  "history": [
+    {
+      "at": "2025-06-20T09:00:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Alice"
+    },
+    {
+      "at": "2025-06-20T11:13:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Bob"
+    },
+    {
+      "at": "2025-06-20T13:26:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Controls/Region 2/Access/Testing/Sample - draft.txt"
+    },
+    {
+      "at": "2025-06-20T15:39:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Controls/Region 2/Access/Testing/Sample.txt"
+    },
+    {
+      "at": "2025-06-21T09:52:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Controls/Region 2/Access/Testing/Exceptions/Findings.txt"
+    },
+    {
+      "at": "2025-06-21T11:12:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "/Reports/Annual/Opinion.txt"
+    },
+    {
+      "at": "2025-06-21T13:25:00Z",
+      "actor": "Owner",
+      "action": "delete_file",
+      "path": "Controls/Region 2/Access/Testing/Sample - draft.txt"
+    },
+    {
+      "at": "2025-06-21T15:38:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Assurance team",
+      "grants": {
+        "Members": "Edit",
+        "Visitors": "Read"
+      }
+    },
+    {
+      "at": "2025-06-22T09:51:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Evidence",
+      "grants": {
+        "Researchers": "Read"
+      }
+    },
+    {
+      "at": "2025-06-22T11:11:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Testing",
+      "grants": {
+        "Researchers": "Read"
+      }
+    },
+    {
+      "at": "2025-06-22T13:24:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Exceptions",
+      "grants": {
+        "Alice": "Edit"
+      }
+    },
+    {
+      "at": "2025-06-22T15:37:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Reports",
+      "grants": {
+        "Researchers": "Edit"
+      }
+    }
+  ]
+}

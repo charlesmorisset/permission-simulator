@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "name": "Training",
+  "title": "Staff office",
+  "library": "Records",
+  "paths": {
+    "Meetings/Minutes.txt": "Draft minutes."
+  },
+  "policy": "Alice should read the minutes without editing.",
+  "expected": {
+    "Staff office": {},
+    "Records": {
+      "Alice": "Read"
+    }
+  },
+  "overrides": {
+    "Records": {
+      "Alice": "Edit"
+    }
+  },
+  "settings": {},
+  "memberships": {},
+  "protected": [],
+  "pending": [],
+  "links": [],
+  "history": [
+    {
+      "at": "2025-01-01T09:00:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Alice"
+    },
+    {
+      "at": "2025-01-01T11:13:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Meetings/Minutes - draft.txt"
+    },
+    {
+      "at": "2025-01-01T13:26:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Meetings/Minutes.txt"
+    },
+    {
+      "at": "2025-01-01T15:39:00Z",
+      "actor": "Owner",
+      "action": "delete_file",
+      "path": "Meetings/Minutes - draft.txt"
+    },
+    {
+      "at": "2025-01-02T09:52:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Staff office",
+      "grants": {}
+    },
+    {
+      "at": "2025-01-02T11:12:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Records",
+      "grants": {
+        "Alice": "Read"
+      }
+    },
+    {
+      "at": "2025-01-02T13:25:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Records",
+      "grants": {
+        "Alice": "Edit"
+      }
+    }
+  ]
+}

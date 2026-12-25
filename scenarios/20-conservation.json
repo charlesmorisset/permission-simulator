@@ -1,0 +1,239 @@
+{
+  "version": 1,
+  "name": "Conservation",
+  "title": "Habitat restoration",
+  "library": "Fieldwork",
+  "paths": {
+    "Wetlands/Eastern basin/Sector 9/Transect 4/Season 2/Nesting/Coordinates.txt": "Synthetic grid EA-42.",
+    "Wetlands/Eastern basin/Sector 9/Transect 4/Season 2/Counts.txt": "Twelve breeding pairs.",
+    "Wetlands/Western basin/Water.txt": "Salinity is stable.",
+    "/Publications/Maps/Overview.txt": "Generalised habitat boundaries.",
+    "/Partner data/Exchange/Observations.txt": "Reconcile sightings monthly."
+  },
+  "policy": "Protect nesting coordinates, restore Researchers on Counts and allow Partner to contribute only in Exchange.",
+  "expected": {
+    "Habitat restoration": {
+      "Members": "Edit",
+      "Visitors": "Read"
+    },
+    "Fieldwork": {
+      "Researchers": "Read"
+    },
+    "Nesting": {
+      "Alice": "Read"
+    },
+    "Publications": {
+      "Visitors": "Read"
+    },
+    "Partner data": {},
+    "Exchange": {
+      "Partner": "Contribute",
+      "Bob": "Edit"
+    }
+  },
+  "overrides": {
+    "Nesting": {
+      "Visitors": "Read"
+    },
+    "Counts.txt": {},
+    "Exchange": {
+      "Partner": "Read"
+    }
+  },
+  "settings": {
+    "profile": "Communication site",
+    "guest_days": "0",
+    "sharing": "Members can share the site and content",
+    "external": "Anyone",
+    "tenant": "Anyone",
+    "requests": "Enabled",
+    "default_link": "Existing access",
+    "anonymous_role": "View and edit",
+    "expiry": "0",
+    "restricted": "Disabled",
+    "domain": "Partner and supplier",
+    "external_sharers": "All eligible users",
+    "reshare": "Disabled",
+    "folders": "Respect unique scopes"
+  },
+  "memberships": {
+    "Researchers": [
+      "Alice",
+      "Bob"
+    ],
+    "Visitors": [
+      "Alice",
+      "Bob",
+      "Eve",
+      "Partner"
+    ]
+  },
+  "protected": [
+    "Nesting"
+  ],
+  "pending": [],
+  "links": [
+    {
+      "item": "Coordinates.txt",
+      "audience": "Specific people",
+      "role": "Read",
+      "recipient": "Partner"
+    }
+  ],
+  "history": [
+    {
+      "at": "2025-07-20T09:00:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Alice"
+    },
+    {
+      "at": "2025-07-20T11:13:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Bob"
+    },
+    {
+      "at": "2025-07-20T13:26:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Eve"
+    },
+    {
+      "at": "2025-07-20T15:39:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Partner"
+    },
+    {
+      "at": "2025-07-21T09:52:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Wetlands/Eastern basin/Sector 9/Transect 4/Season 2/Nesting/Coordinates - draft.txt"
+    },
+    {
+      "at": "2025-07-21T11:12:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Wetlands/Eastern basin/Sector 9/Transect 4/Season 2/Nesting/Coordinates.txt"
+    },
+    {
+      "at": "2025-07-21T13:25:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Wetlands/Eastern basin/Sector 9/Transect 4/Season 2/Counts.txt"
+    },
+    {
+      "at": "2025-07-21T15:38:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Wetlands/Western basin/Water.txt"
+    },
+    {
+      "at": "2025-07-22T09:51:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "/Publications/Maps/Overview.txt"
+    },
+    {
+      "at": "2025-07-22T11:11:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "/Partner data/Exchange/Observations.txt"
+    },
+    {
+      "at": "2025-07-22T13:24:00Z",
+      "actor": "Owner",
+      "action": "delete_file",
+      "path": "Wetlands/Eastern basin/Sector 9/Transect 4/Season 2/Nesting/Coordinates - draft.txt"
+    },
+    {
+      "at": "2025-07-22T15:37:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Habitat restoration",
+      "grants": {
+        "Members": "Edit",
+        "Visitors": "Read"
+      }
+    },
+    {
+      "at": "2025-07-23T09:50:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Fieldwork",
+      "grants": {
+        "Researchers": "Read"
+      }
+    },
+    {
+      "at": "2025-07-23T11:10:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Nesting",
+      "grants": {
+        "Alice": "Read"
+      }
+    },
+    {
+      "at": "2025-07-23T13:23:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Nesting",
+      "grants": {
+        "Visitors": "Read"
+      }
+    },
+    {
+      "at": "2025-07-23T15:36:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Publications",
+      "grants": {
+        "Visitors": "Read"
+      }
+    },
+    {
+      "at": "2025-07-24T09:49:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Partner data",
+      "grants": {}
+    },
+    {
+      "at": "2025-07-24T11:09:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Exchange",
+      "grants": {
+        "Partner": "Contribute",
+        "Bob": "Edit"
+      }
+    },
+    {
+      "at": "2025-07-24T13:22:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Exchange",
+      "grants": {
+        "Partner": "Read"
+      }
+    },
+    {
+      "at": "2025-07-24T15:35:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Counts.txt",
+      "grants": {}
+    },
+    {
+      "at": "2025-07-25T09:48:00Z",
+      "actor": "Owner",
+      "action": "create_link",
+      "item": "Coordinates.txt",
+      "audience": "Specific people",
+      "role": "Read",
+      "recipient": "Partner"
+    }
+  ]
+}

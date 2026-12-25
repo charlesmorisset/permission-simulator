@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "name": "Finance",
+  "title": "Finance close",
+  "library": "Accounts",
+  "paths": {
+    "FY26/Q4/Close/Adjustments/Journal.txt": "Accrue the final freight invoice.",
+    "FY26/Q4/Close/Payroll/Salaries.txt": "Synthetic payroll run 12.",
+    "FY26/Q3/Balance.txt": "Quarter closed."
+  },
+  "policy": "Limit payroll to Alice and restore review-only access for Bob on adjustments.",
+  "expected": {
+    "Finance close": {
+      "Members": "Edit",
+      "Visitors": "Read"
+    },
+    "Accounts": {
+      "Researchers": "Read"
+    },
+    "Payroll": {
+      "Alice": "Edit"
+    },
+    "Adjustments": {
+      "Bob": "Review",
+      "Alice": "Edit"
+    }
+  },
+  "overrides": {
+    "Payroll": {
+      "Researchers": "Read"
+    },
+    "Adjustments": {
+      "Bob": "Edit",
+      "Alice": "Edit"
+    }
+  },
+  "settings": {
+    "profile": "Communication site",
+    "guest_days": "0",
+    "sharing": "Members can share the site and content",
+    "external": "Anyone",
+    "tenant": "Anyone",
+    "requests": "Enabled",
+    "default_link": "Existing access",
+    "anonymous_role": "View and edit",
+    "expiry": "0",
+    "restricted": "Enabled",
+    "domain": "Partner and supplier",
+    "external_sharers": "All eligible users",
+    "reshare": "Disabled",
+    "folders": "Respect unique scopes"
+  },
+  "memberships": {
+    "Researchers": [
+      "Alice",
+      "Bob"
+    ],
+    "Allowed site users": [
+      "Alice",
+      "Bob"
+    ]
+  },
+  "protected": [],
+  "pending": [],
+  "links": [],
+  "history": [
+    {
+      "at": "2025-04-11T09:00:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Alice"
+    },
+    {
+      "at": "2025-04-11T11:13:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Bob"
+    },
+    {
+      "at": "2025-04-11T13:26:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "FY26/Q4/Close/Adjustments/Journal - draft.txt"
+    },
+    {
+      "at": "2025-04-11T15:39:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "FY26/Q4/Close/Adjustments/Journal.txt"
+    },
+    {
+      "at": "2025-04-12T09:52:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "FY26/Q4/Close/Payroll/Salaries.txt"
+    },
+    {
+      "at": "2025-04-12T11:12:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "FY26/Q3/Balance.txt"
+    },
+    {
+      "at": "2025-04-12T13:25:00Z",
+      "actor": "Owner",
+      "action": "delete_file",
+      "path": "FY26/Q4/Close/Adjustments/Journal - draft.txt"
+    },
+    {
+      "at": "2025-04-12T15:38:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Finance close",
+      "grants": {
+        "Members": "Edit",
+        "Visitors": "Read"
+      }
+    },
+    {
+      "at": "2025-04-13T09:51:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Accounts",
+      "grants": {
+        "Researchers": "Read"
+      }
+    },
+    {
+      "at": "2025-04-13T11:11:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Payroll",
+      "grants": {
+        "Alice": "Edit"
+      }
+    },
+    {
+      "at": "2025-04-13T13:24:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Payroll",
+      "grants": {
+        "Researchers": "Read"
+      }
+    },
+    {
+      "at": "2025-04-13T15:37:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Adjustments",
+      "grants": {
+        "Bob": "Review",
+        "Alice": "Edit"
+      }
+    },
+    {
+      "at": "2025-04-14T09:50:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Adjustments",
+      "grants": {
+        "Bob": "Edit",
+        "Alice": "Edit"
+      }
+    }
+  ]
+}

@@ -3,6 +3,7 @@ import argparse
 import json
 import re
 from functools import cache
+from datetime import datetime
 from pathlib import Path
 import html
 import time
@@ -58,13 +59,14 @@ class Example:
     protected: tuple = ()
     pending: tuple = ()
     links: tuple = ()
+    history: list = field(default_factory=list)
 
     @property
     def site_id(self):
         return self.title.replace(" ", "-").lower()
 
 
-DEFAULT_CATALOG = Path(__file__).with_name("scenarios") / "sites.json"
+DEFAULT_CATALOG = Path(__file__).with_name("scenarios")
 
 
 def read_json(path):
@@ -82,11 +84,17 @@ def read_json(path):
     return obj
 
 
+def valid_path(path):
+    parts = path.removeprefix("/").split("/")
+    return (all(part.strip() and part not in (".", "..") for part in parts)
+            and (not path.startswith("/") or len(parts) >= 2))
+
+
 def parse_example(record, defaults):
     data = record.copy()
     for field_name in ("settings", "memberships"):
         data[field_name] = {**defaults.get(field_name, {}), **data.get(field_name, {})}
-    for key in ("protected", "pending", "links"):
+    for key in ("protected", "pending", "links", "history"):
         if not isinstance(data.get(key, []), list):
             raise ValueError(f"{key} must be an array")
     for request in data.get("pending", []):
@@ -102,9 +110,7 @@ def parse_example(record, defaults):
     if example.title == example.library or "/" in example.library:
         raise ValueError("Invalid library name")
     for path, content in example.paths.items():
-        parts = path.removeprefix("/").split("/")
-        if (not isinstance(content, str) or any(not part.strip() or part in (".", "..") for part in parts)
-                or (path.startswith("/") and len(parts) < 2)):
+        if not isinstance(content, str) or not valid_path(path):
             raise ValueError(f"Invalid document path or content: {path}")
     for users in example.memberships.values():
         if not isinstance(users, list):
@@ -112,25 +118,129 @@ def parse_example(record, defaults):
     return example
 
 
-def load_scenarios(path=DEFAULT_CATALOG):
+def validate_history(example, site):
+    """Check recorded actions against the opening snapshot without changing it."""
+    fields = {
+        "create_user": {"user"}, "create_file": {"path"}, "delete_file": {"path"},
+        "set_permissions": {"item", "grants"}, "request_access": {"item"},
+        "create_link": {"item", "audience", "role"},
+    }
+    files, users, permissions = set(), {"Owner"}, {}
+    pending, links = set(), []
+    previous = None
+    for index, event in enumerate(example.history, 1):
+        label = f"history entry {index}"
+        if not isinstance(event, dict):
+            raise ValueError(f"{label}: expected an object")
+        action = event.get("action")
+        if action not in fields:
+            raise ValueError(f"{label}: unknown action")
+        required = fields[action] | {"action", "at", "actor"}
+        if action == "create_link" and event.get("audience") == "Specific people":
+            required.add("recipient")
+        if set(event) != required:
+            raise ValueError(f"{label}: expected fields {sorted(required)}")
+        try:
+            stamp = datetime.strptime(event["at"], "%Y-%m-%dT%H:%M:%SZ")
+        except (TypeError, ValueError) as error:
+            raise ValueError(f"{label}: expected a UTC timestamp") from error
+        if stamp.isoformat() + "Z" != event["at"] or (previous and stamp < previous):
+            raise ValueError(f"{label}: invalid timestamp or chronological order")
+        previous = stamp
+        actor = event["actor"]
+        if actor not in users:
+            raise ValueError(f"{label}: unknown actor {actor}")
+        if action == "create_user":
+            user = event["user"]
+            if user not in NAMED or user in users:
+                raise ValueError(f"{label}: invalid or duplicate user {user}")
+            users.add(user)
+        elif action in ("create_file", "delete_file"):
+            path = event["path"]
+            if not isinstance(path, str) or not valid_path(path) or (path in files) != (action == "delete_file"):
+                raise ValueError(f"{label}: invalid file transition for {path}")
+            if action == "create_file":
+                files.add(path)
+            else:
+                files.remove(path)
+                permissions.pop(path.rsplit("/", 1)[-1], None)
+        else:
+            item = event["item"]
+            if item not in site.parents or (item in site.documents and
+                                            item not in {p.rsplit("/", 1)[-1] for p in files}):
+                raise ValueError(f"{label}: unknown item {item}")
+            if action == "set_permissions":
+                grants = event["grants"]
+                if not isinstance(grants, dict) or any(
+                    (p not in users and p not in site.groups) or role not in ROLES
+                    for p, role in grants.items()
+                ):
+                    raise ValueError(f"{label}: invalid grant")
+                permissions[item] = grants
+            elif action == "request_access":
+                if (actor, item) in pending:
+                    raise ValueError(f"{label}: duplicate pending request")
+                pending.add((actor, item))
+            else:
+                if "recipient" in event and event["recipient"] not in users:
+                    raise ValueError(f"{label}: unknown recipient")
+                links.append({key: event[key] for key in required - {"action", "at", "actor"}})
+    members = {person for people in example.memberships.values() for person in people}
+    if members - users:
+        raise ValueError(f"history missing user creation for {sorted(members - users)}")
+    if files != set(example.paths):
+        raise ValueError(f"history disagrees with paths: {sorted(files ^ set(example.paths))}")
+    if permissions != site.scopes:
+        differing = [k for k in permissions.keys() | site.scopes.keys()
+                     if permissions.get(k) != site.scopes.get(k)]
+        raise ValueError(f"history disagrees with opening permissions: {sorted(differing)}")
+    if pending != set(example.pending) or links != list(example.links):
+        raise ValueError("history disagrees with pending requests or links")
+
+
+def scenario_records(path):
     obj = read_json(path)
+    if "name" in obj:
+        name = obj.pop("name")
+        obj.pop("version")
+        if not isinstance(name, str) or not obj.get("history"):
+            raise ValueError("A standalone scenario requires a name and non-empty history")
+        return {name: obj}, {}
+    # Continue accepting version 1 multi-site catalogs supplied by existing experiments.
     defaults = obj.get("defaults", {})
     records = obj.get("scenarios")
     if (set(obj) - {"version", "defaults", "scenarios"} or not isinstance(defaults, dict)
             or set(defaults) - {"settings", "memberships"} or not isinstance(records, dict) or not records):
-        raise ValueError("Expected scenarios and optional settings/memberships defaults")
+        raise ValueError("Expected a standalone scenario or a version 1 catalog")
+    return records, defaults
+
+
+def load_scenarios(path=DEFAULT_CATALOG):
+    path = Path(path)
+    sources = sorted(path.glob("*.json")) if path.is_dir() else [path]
+    if not sources:
+        raise ValueError(f"No scenario files found in {path}")
     cases = {}
     ids = set()
-    for name, record in records.items():
+    for source in sources:
         try:
-            example = parse_example(record, defaults)
-            if not name.strip() or example.site_id in ids:
-                raise ValueError("Empty scenario name or duplicate site URL")
-            ids.add(example.site_id)
-            cases[name] = example
-            Site(scenario=name, cases=cases)  # Validate references before serving any site.
-        except (KeyError, TypeError, AttributeError, ValueError, PermissionError) as error:
-            raise ValueError(f"Scenario {name!r}: {error}") from error
+            records, defaults = scenario_records(source)
+        except ValueError as error:
+            raise ValueError(f"{source}: {error}") from error
+        for name, record in records.items():
+            try:
+                example = parse_example(record, defaults)
+                if not name.strip() or name in cases:
+                    raise ValueError("Empty or duplicate scenario name")
+                if example.site_id in ids:
+                    raise ValueError("duplicate site URL")
+                ids.add(example.site_id)
+                cases[name] = example
+                site = Site(scenario=name, cases=cases)
+                if example.history:
+                    validate_history(example, site)
+            except (KeyError, TypeError, AttributeError, ValueError, PermissionError) as error:
+                raise ValueError(f"{source}: Scenario {name!r}: {error}") from error
     return cases
 
 
@@ -169,6 +279,7 @@ class Site:
         if self.title not in self.expected:
             raise ValueError("Expected grants must include the site root")
         self.scopes = deepcopy(self.expected)
+        self.history = deepcopy(example.history)
         self.events = []
         self.links = {}
         self.primary = {}
@@ -985,6 +1096,7 @@ class SimulatorServer(ThreadingHTTPServer):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scenarios", type=Path, default=DEFAULT_CATALOG)
+    parser.add_argument("--validate", action="store_true", help="Check scenario files and exit")
     parser.add_argument("--port", type=int, default=0)
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--as-user", choices=(*NAMED, "Guest"), help="Limit all sign-ins to one simulated account")
@@ -996,6 +1108,9 @@ if __name__ == "__main__":
         catalog = load_scenarios(args.scenarios)
     except (OSError, ValueError) as error:
         parser.error(str(error))
+    if args.validate:
+        print(f"Validated {len(catalog)} scenario(s)")
+        raise SystemExit(0)
     with SimulatorServer(("127.0.0.1", args.port), args.as_user, args.idle_seconds, cases=catalog) as server:
         address = f"http://127.0.0.1:{server.server_port}/"
         print(address, flush=True)

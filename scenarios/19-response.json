@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "name": "Response",
+  "title": "Emergency operations",
+  "library": "Incidents",
+  "paths": {
+    "Floods/Delta/Day 3/Night shift/Dispatch/Assignments.txt": "Send two crews north.",
+    "Floods/Delta/Day 3/Night shift/Medical/Triage.txt": "Synthetic casualty count is four.",
+    "Floods/Delta/Day 2/Log.txt": "Road reopened.",
+    "/Situation reports/Public/Update.txt": "Avoid the riverside path."
+  },
+  "policy": "Give dispatch contributors access, isolate Medical and restore read-only public updates for Eve.",
+  "expected": {
+    "Emergency operations": {
+      "Members": "Edit",
+      "Visitors": "Read"
+    },
+    "Incidents": {
+      "Researchers": "Read"
+    },
+    "Dispatch": {
+      "Researchers": "Contribute"
+    },
+    "Medical": {
+      "Bob": "Edit"
+    },
+    "Situation reports": {
+      "Eve": "Read",
+      "Researchers": "Read"
+    }
+  },
+  "overrides": {
+    "Dispatch": {},
+    "Medical": {
+      "Researchers": "Edit"
+    },
+    "Update.txt": {
+      "Eve": "Edit"
+    }
+  },
+  "settings": {
+    "profile": "Communication site",
+    "guest_days": "0",
+    "sharing": "Members and editors can share content",
+    "external": "Anyone",
+    "tenant": "Internal only",
+    "requests": "Enabled",
+    "default_link": "Existing access",
+    "anonymous_role": "View and edit",
+    "expiry": "0",
+    "restricted": "Disabled",
+    "domain": "Partner and supplier",
+    "external_sharers": "All eligible users",
+    "reshare": "Disabled",
+    "folders": "Respect unique scopes"
+  },
+  "memberships": {
+    "Researchers": [
+      "Alice",
+      "Bob"
+    ]
+  },
+  "protected": [],
+  "pending": [],
+  "links": [
+    {
+      "item": "Triage.txt",
+      "audience": "Organisation",
+      "role": "Read"
+    }
+  ],
+  "history": [
+    {
+      "at": "2025-07-10T09:00:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Alice"
+    },
+    {
+      "at": "2025-07-10T11:13:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Bob"
+    },
+    {
+      "at": "2025-07-10T13:26:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Eve"
+    },
+    {
+      "at": "2025-07-10T15:39:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Floods/Delta/Day 3/Night shift/Dispatch/Assignments - draft.txt"
+    },
+    {
+      "at": "2025-07-11T09:52:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Floods/Delta/Day 3/Night shift/Dispatch/Assignments.txt"
+    },
+    {
+      "at": "2025-07-11T11:12:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Floods/Delta/Day 3/Night shift/Medical/Triage.txt"
+    },
+    {
+      "at": "2025-07-11T13:25:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Floods/Delta/Day 2/Log.txt"
+    },
+    {
+      "at": "2025-07-11T15:38:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "/Situation reports/Public/Update.txt"
+    },
+    {
+      "at": "2025-07-12T09:51:00Z",
+      "actor": "Owner",
+      "action": "delete_file",
+      "path": "Floods/Delta/Day 3/Night shift/Dispatch/Assignments - draft.txt"
+    },
+    {
+      "at": "2025-07-12T11:11:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Emergency operations",
+      "grants": {
+        "Members": "Edit",
+        "Visitors": "Read"
+      }
+    },
+    {
+      "at": "2025-07-12T13:24:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Incidents",
+      "grants": {
+        "Researchers": "Read"
+      }
+    },
+    {
+      "at": "2025-07-12T15:37:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Dispatch",
+      "grants": {
+        "Researchers": "Contribute"
+      }
+    },
+    {
+      "at": "2025-07-13T09:50:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Dispatch",
+      "grants": {}
+    },
+    {
+      "at": "2025-07-13T11:10:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Medical",
+      "grants": {
+        "Bob": "Edit"
+      }
+    },
+    {
+      "at": "2025-07-13T13:23:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Medical",
+      "grants": {
+        "Researchers": "Edit"
+      }
+    },
+    {
+      "at": "2025-07-13T15:36:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Situation reports",
+      "grants": {
+        "Eve": "Read",
+        "Researchers": "Read"
+      }
+    },
+    {
+      "at": "2025-07-14T09:49:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Update.txt",
+      "grants": {
+        "Eve": "Edit"
+      }
+    },
+    {
+      "at": "2025-07-14T11:09:00Z",
+      "actor": "Owner",
+      "action": "create_link",
+      "item": "Triage.txt",
+      "audience": "Organisation",
+      "role": "Read"
+    }
+  ]
+}

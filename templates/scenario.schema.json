@@ -1,0 +1,557 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Permission simulator scenario",
+  "$defs": {
+    "user": {
+      "enum": [
+        "Owner",
+        "Alice",
+        "Bob",
+        "Eve",
+        "Partner",
+        "Supplier"
+      ]
+    },
+    "linkRole": {
+      "enum": [
+        "Read",
+        "Edit",
+        "Contribute",
+        "Review",
+        "Block download",
+        "Upload"
+      ]
+    },
+    "grants": {
+      "type": "object",
+      "additionalProperties": {
+        "enum": [
+          "Read",
+          "Edit",
+          "Contribute",
+          "Review",
+          "Block download",
+          "Upload",
+          "Full Control"
+        ]
+      },
+      "propertyNames": {
+        "enum": [
+          "Owner",
+          "Alice",
+          "Bob",
+          "Eve",
+          "Partner",
+          "Supplier",
+          "Researchers",
+          "Owners",
+          "Members",
+          "Visitors",
+          "Allowed site users",
+          "External sharers",
+          "Microsoft 365 group owners",
+          "Microsoft 365 group members",
+          "Private channel owners",
+          "Private channel members",
+          "Shared channel owners",
+          "Shared channel members"
+        ]
+      }
+    },
+    "link": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "item": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "audience": {
+              "enum": [
+                "Anyone",
+                "Organisation",
+                "Existing access"
+              ]
+            },
+            "role": {
+              "$ref": "#/$defs/linkRole"
+            }
+          },
+          "required": [
+            "item",
+            "audience",
+            "role"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "item": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "audience": {
+              "const": "Specific people"
+            },
+            "role": {
+              "$ref": "#/$defs/linkRole"
+            },
+            "recipient": {
+              "$ref": "#/$defs/user"
+            }
+          },
+          "required": [
+            "item",
+            "audience",
+            "role",
+            "recipient"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "event": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$"
+            },
+            "actor": {
+              "$ref": "#/$defs/user"
+            },
+            "action": {
+              "const": "create_user"
+            },
+            "user": {
+              "$ref": "#/$defs/user"
+            }
+          },
+          "required": [
+            "at",
+            "actor",
+            "action",
+            "user"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$"
+            },
+            "actor": {
+              "$ref": "#/$defs/user"
+            },
+            "action": {
+              "const": "create_file"
+            },
+            "path": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "at",
+            "actor",
+            "action",
+            "path"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$"
+            },
+            "actor": {
+              "$ref": "#/$defs/user"
+            },
+            "action": {
+              "const": "delete_file"
+            },
+            "path": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "at",
+            "actor",
+            "action",
+            "path"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$"
+            },
+            "actor": {
+              "$ref": "#/$defs/user"
+            },
+            "action": {
+              "const": "set_permissions"
+            },
+            "item": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "grants": {
+              "$ref": "#/$defs/grants"
+            }
+          },
+          "required": [
+            "at",
+            "actor",
+            "action",
+            "item",
+            "grants"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$"
+            },
+            "actor": {
+              "$ref": "#/$defs/user"
+            },
+            "action": {
+              "const": "request_access"
+            },
+            "item": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "at",
+            "actor",
+            "action",
+            "item"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$"
+            },
+            "actor": {
+              "$ref": "#/$defs/user"
+            },
+            "action": {
+              "const": "create_link"
+            },
+            "item": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "audience": {
+              "enum": [
+                "Anyone",
+                "Organisation",
+                "Existing access"
+              ]
+            },
+            "role": {
+              "$ref": "#/$defs/linkRole"
+            }
+          },
+          "required": [
+            "at",
+            "actor",
+            "action",
+            "item",
+            "audience",
+            "role"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$"
+            },
+            "actor": {
+              "$ref": "#/$defs/user"
+            },
+            "action": {
+              "const": "create_link"
+            },
+            "item": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "audience": {
+              "const": "Specific people"
+            },
+            "role": {
+              "$ref": "#/$defs/linkRole"
+            },
+            "recipient": {
+              "$ref": "#/$defs/user"
+            }
+          },
+          "required": [
+            "at",
+            "actor",
+            "action",
+            "item",
+            "audience",
+            "role",
+            "recipient"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "title": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9 -]*$"
+    },
+    "library": {
+      "type": "string",
+      "pattern": "^[^/]+$"
+    },
+    "policy": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "paths": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "expected": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/grants"
+      }
+    },
+    "overrides": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/grants"
+      }
+    },
+    "settings": {
+      "type": "object",
+      "properties": {
+        "profile": {
+          "enum": [
+            "Communication site",
+            "Microsoft 365 group",
+            "Private channel",
+            "Shared channel"
+          ]
+        },
+        "guest_days": {
+          "enum": [
+            "0",
+            "1",
+            "7",
+            "30",
+            "90"
+          ]
+        },
+        "sharing": {
+          "enum": [
+            "Members can share the site and content",
+            "Members and editors can share content",
+            "Owners only"
+          ]
+        },
+        "external": {
+          "enum": [
+            "Internal only",
+            "Existing guests",
+            "New and existing guests",
+            "Anyone"
+          ]
+        },
+        "tenant": {
+          "enum": [
+            "Internal only",
+            "Existing guests",
+            "New and existing guests",
+            "Anyone"
+          ]
+        },
+        "requests": {
+          "enum": [
+            "Enabled",
+            "Disabled"
+          ]
+        },
+        "default_link": {
+          "enum": [
+            "Anyone",
+            "Organisation",
+            "Specific people",
+            "Existing access"
+          ]
+        },
+        "anonymous_role": {
+          "enum": [
+            "View and edit",
+            "View only"
+          ]
+        },
+        "expiry": {
+          "enum": [
+            "0",
+            "1",
+            "7",
+            "30"
+          ]
+        },
+        "restricted": {
+          "enum": [
+            "Disabled",
+            "Enabled"
+          ]
+        },
+        "domain": {
+          "enum": [
+            "Partner and supplier",
+            "Partner only"
+          ]
+        },
+        "external_sharers": {
+          "enum": [
+            "All eligible users",
+            "Selected group"
+          ]
+        },
+        "reshare": {
+          "enum": [
+            "Disabled",
+            "Enabled"
+          ]
+        },
+        "folders": {
+          "enum": [
+            "Respect unique scopes",
+            "Update accessible descendants"
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "memberships": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/user"
+        }
+      },
+      "propertyNames": {
+        "enum": [
+          "Researchers",
+          "Owners",
+          "Members",
+          "Visitors",
+          "Allowed site users",
+          "External sharers",
+          "Microsoft 365 group owners",
+          "Microsoft 365 group members",
+          "Private channel owners",
+          "Private channel members",
+          "Shared channel owners",
+          "Shared channel members"
+        ]
+      }
+    },
+    "protected": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      }
+    },
+    "pending": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/$defs/user"
+          },
+          "item": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "user",
+          "item"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/link"
+      }
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/event"
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "version",
+    "name",
+    "title",
+    "library",
+    "policy",
+    "paths",
+    "expected",
+    "history"
+  ],
+  "additionalProperties": false
+}

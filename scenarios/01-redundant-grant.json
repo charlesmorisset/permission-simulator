@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "name": "Redundant grant",
+  "title": "Research workspace",
+  "library": "Projects",
+  "paths": {
+    "Study/Protocol.txt": "Participants review the pilot each Friday.",
+    "Study/Notes.txt": "Research notes from the pilot."
+  },
+  "policy": "Keep a separate group grant on Protocol.txt. Remove individual grants.",
+  "expected": {
+    "Research workspace": {
+      "Members": "Edit",
+      "Visitors": "Read"
+    },
+    "Projects": {
+      "Researchers": "Read"
+    },
+    "Protocol.txt": {
+      "Researchers": "Read"
+    }
+  },
+  "overrides": {
+    "Protocol.txt": {
+      "Researchers": "Read",
+      "Alice": "Read"
+    }
+  },
+  "settings": {
+    "profile": "Communication site",
+    "guest_days": "0",
+    "sharing": "Members can share the site and content",
+    "external": "Anyone",
+    "tenant": "Anyone",
+    "requests": "Enabled",
+    "default_link": "Existing access",
+    "anonymous_role": "View and edit",
+    "expiry": "0",
+    "restricted": "Disabled",
+    "domain": "Partner and supplier",
+    "external_sharers": "All eligible users",
+    "reshare": "Disabled",
+    "folders": "Respect unique scopes"
+  },
+  "memberships": {
+    "Researchers": [
+      "Alice",
+      "Bob"
+    ]
+  },
+  "protected": [],
+  "pending": [],
+  "links": [],
+  "history": [
+    {
+      "at": "2025-01-11T09:00:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Alice"
+    },
+    {
+      "at": "2025-01-11T11:13:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Bob"
+    },
+    {
+      "at": "2025-01-11T13:26:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Study/Protocol - draft.txt"
+    },
+    {
+      "at": "2025-01-11T15:39:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Study/Protocol.txt"
+    },
+    {
+      "at": "2025-01-12T09:52:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Study/Notes.txt"
+    },
+    {
+      "at": "2025-01-12T11:12:00Z",
+      "actor": "Owner",
+      "action": "delete_file",
+      "path": "Study/Protocol - draft.txt"
+    },
+    {
+      "at": "2025-01-12T13:25:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Research workspace",
+      "grants": {
+        "Members": "Edit",
+        "Visitors": "Read"
+      }
+    },
+    {
+      "at": "2025-01-12T15:38:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Projects",
+      "grants": {
+        "Researchers": "Read"
+      }
+    },
+    {
+      "at": "2025-01-13T09:51:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Protocol.txt",
+      "grants": {
+        "Researchers": "Read"
+      }
+    },
+    {
+      "at": "2025-01-13T11:11:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Protocol.txt",
+      "grants": {
+        "Researchers": "Read",
+        "Alice": "Read"
+      }
+    }
+  ]
+}

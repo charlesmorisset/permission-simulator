@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "name": "Partnerships",
+  "title": "Supplier exchange",
+  "library": "Contracts",
+  "paths": {
+    "Renewals/Packaging/Terms.txt": "Return comments before renewal.",
+    "Renewals/Packaging/Pricing/Rates.txt": "Internal margin estimate.",
+    "Onboarding/Checklist.txt": "Confirm organisation details."
+  },
+  "policy": "Permit Partner to comment on Terms without access to internal pricing.",
+  "expected": {
+    "Supplier exchange": {
+      "Members": "Edit",
+      "Visitors": "Read"
+    },
+    "Contracts": {
+      "Researchers": "Read"
+    },
+    "Terms.txt": {
+      "Researchers": "Edit",
+      "Partner": "Review"
+    }
+  },
+  "overrides": {
+    "Terms.txt": {
+      "Researchers": "Edit",
+      "Partner": "Edit"
+    }
+  },
+  "settings": {
+    "profile": "Communication site",
+    "guest_days": "7",
+    "sharing": "Members can share the site and content",
+    "external": "Existing guests",
+    "tenant": "Anyone",
+    "requests": "Enabled",
+    "default_link": "Existing access",
+    "anonymous_role": "View and edit",
+    "expiry": "0",
+    "restricted": "Disabled",
+    "domain": "Partner only",
+    "external_sharers": "All eligible users",
+    "reshare": "Disabled",
+    "folders": "Respect unique scopes"
+  },
+  "memberships": {
+    "Researchers": [
+      "Alice",
+      "Bob"
+    ]
+  },
+  "protected": [],
+  "pending": [],
+  "links": [],
+  "history": [
+    {
+      "at": "2025-04-21T09:00:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Alice"
+    },
+    {
+      "at": "2025-04-21T11:13:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Bob"
+    },
+    {
+      "at": "2025-04-21T13:26:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Partner"
+    },
+    {
+      "at": "2025-04-21T15:39:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Renewals/Packaging/Terms - draft.txt"
+    },
+    {
+      "at": "2025-04-22T09:52:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Renewals/Packaging/Terms.txt"
+    },
+    {
+      "at": "2025-04-22T11:12:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Renewals/Packaging/Pricing/Rates.txt"
+    },
+    {
+      "at": "2025-04-22T13:25:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Onboarding/Checklist.txt"
+    },
+    {
+      "at": "2025-04-22T15:38:00Z",
+      "actor": "Owner",
+      "action": "delete_file",
+      "path": "Renewals/Packaging/Terms - draft.txt"
+    },
+    {
+      "at": "2025-04-23T09:51:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Supplier exchange",
+      "grants": {
+        "Members": "Edit",
+        "Visitors": "Read"
+      }
+    },
+    {
+      "at": "2025-04-23T11:11:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Contracts",
+      "grants": {
+        "Researchers": "Read"
+      }
+    },
+    {
+      "at": "2025-04-23T13:24:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Terms.txt",
+      "grants": {
+        "Researchers": "Edit",
+        "Partner": "Review"
+      }
+    },
+    {
+      "at": "2025-04-23T15:37:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Terms.txt",
+      "grants": {
+        "Researchers": "Edit",
+        "Partner": "Edit"
+      }
+    }
+  ]
+}

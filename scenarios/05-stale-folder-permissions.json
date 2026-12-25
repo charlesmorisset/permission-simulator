@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "name": "Stale folder permissions",
+  "title": "Coastal observatory",
+  "library": "Field records",
+  "paths": {
+    "Buoys/North/Depth log.txt": "Depth measurements from the northern buoy.",
+    "Buoys/Calibration.txt": "Independent instrument calibration record.",
+    "Shoreline/Survey.txt": "Survey of shoreline changes."
+  },
+  "policy": "Buoys must inherit from Field records. Keep the separate group grant on Calibration.txt.",
+  "expected": {
+    "Coastal observatory": {
+      "Members": "Edit",
+      "Visitors": "Read"
+    },
+    "Field records": {
+      "Researchers": "Read"
+    },
+    "Calibration.txt": {
+      "Researchers": "Read"
+    }
+  },
+  "overrides": {
+    "Buoys": {
+      "Researchers": "Read",
+      "Eve": "Read"
+    }
+  },
+  "settings": {
+    "profile": "Communication site",
+    "guest_days": "0",
+    "sharing": "Members can share the site and content",
+    "external": "Anyone",
+    "tenant": "Anyone",
+    "requests": "Enabled",
+    "default_link": "Existing access",
+    "anonymous_role": "View and edit",
+    "expiry": "0",
+    "restricted": "Disabled",
+    "domain": "Partner and supplier",
+    "external_sharers": "All eligible users",
+    "reshare": "Disabled",
+    "folders": "Respect unique scopes"
+  },
+  "memberships": {
+    "Researchers": [
+      "Alice",
+      "Bob"
+    ]
+  },
+  "protected": [],
+  "pending": [],
+  "links": [],
+  "history": [
+    {
+      "at": "2025-02-20T09:00:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Alice"
+    },
+    {
+      "at": "2025-02-20T11:13:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Bob"
+    },
+    {
+      "at": "2025-02-20T13:26:00Z",
+      "actor": "Owner",
+      "action": "create_user",
+      "user": "Eve"
+    },
+    {
+      "at": "2025-02-20T15:39:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Buoys/North/Depth log - draft.txt"
+    },
+    {
+      "at": "2025-02-21T09:52:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Buoys/North/Depth log.txt"
+    },
+    {
+      "at": "2025-02-21T11:12:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Buoys/Calibration.txt"
+    },
+    {
+      "at": "2025-02-21T13:25:00Z",
+      "actor": "Owner",
+      "action": "create_file",
+      "path": "Shoreline/Survey.txt"
+    },
+    {
+      "at": "2025-02-21T15:38:00Z",
+      "actor": "Owner",
+      "action": "delete_file",
+      "path": "Buoys/North/Depth log - draft.txt"
+    },
+    {
+      "at": "2025-02-22T09:51:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Coastal observatory",
+      "grants": {
+        "Members": "Edit",
+        "Visitors": "Read"
+      }
+    },
+    {
+      "at": "2025-02-22T11:11:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Field records",
+      "grants": {
+        "Researchers": "Read"
+      }
+    },
+    {
+      "at": "2025-02-22T13:24:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Calibration.txt",
+      "grants": {
+        "Researchers": "Read"
+      }
+    },
+    {
+      "at": "2025-02-22T15:37:00Z",
+      "actor": "Owner",
+      "action": "set_permissions",
+      "item": "Buoys",
+      "grants": {
+        "Researchers": "Read",
+        "Eve": "Read"
+      }
+    }
+  ]
+}
